@@ -1,0 +1,72 @@
+﻿@model ChiTietSanPhamVM
+@{
+    var SP = Model.SanPham;
+    ViewData["Title"] = SP.TenSP; ViewData["Crumbs"] = new List<Crumb> { new Crumb("Trang chủ", Url.Action("Index", "Home")), new Crumb("Sản phẩm", Url.Action("Index", "SanPham")), new Crumb(SP.DanhMuc, Url.Action("Index", "SanPham", new { danhMuc = SP.DanhMuc })), new Crumb(SP.TenSP) };
+    var lienQuan = Model.LienQuan;
+    var thongSo = Model.ThongSo;
+    var baoHanh = Model.BaoHanh;
+    var anh = SP.AnhUrl;
+}
+<div class="wrap section">
+    <div class="detail">
+        @if (anh != null) { <div class="detail-img"><img src="@anh" alt="@SP.TenSP" /></div> }
+        else { <div class="detail-img @AnhWeb.Tone(SP.DanhMuc)" aria-hidden="true">@Ico.I(SP.Icon)</div> }
+        <div class="detail-info">
+            <div class="meta">@SP.ThuongHieu · Sản xuất tại @SP.NuocSanXuat · Mã @SP.MaSP</div>
+            <h1>@SP.TenSP</h1>
+            <p class="lead">@SP.MoTa</p>
+            <div class="price big">@SP.GiaBan.VND()</div>
+            <ul class="facts">
+                <li><strong>Bảo hành</strong>
+                    @if (baoHanh.Count == 0) { <text>Theo chính sách của hãng</text> }
+                    else { <text>@string.Join(", ", baoHanh.Select(b => $"{b.TenTP} {b.SoThang} tháng")), tính từ ngày giao hàng</text> }
+                </li>
+                <li><strong>Tình trạng</strong>
+                    @if (SP.TrangThai == "Ngừng bán") { <span class="chip mute">Ngừng kinh doanh</span> }
+                    else if (SP.SoLuongTon == 0) { <span class="chip bad">Hết hàng</span> }
+                    else { <span class="chip ok">Còn @SP.SoLuongTon sản phẩm</span> }
+                </li>
+            </ul>
+            <ul class="perks">
+                <li>@Ico.I("truck") Giao hàng tận nơi toàn quốc, thanh toán khi nhận hàng</li>
+                <li>@Ico.I("shield-check") <span>Bảo hành chính hãng, <a class="link" asp-controller="BaoHanh" asp-action="TraCuu">tra cứu theo mã phiếu bảo hành</a></span></li>
+            </ul>
+            <form class="buy" method="post" asp-controller="GioHang" asp-action="Them" data-gio-hang>
+                <input type="hidden" name="maSP" value="@SP.MaSP" />
+                <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                <div class="qty" role="group" aria-label="Số lượng">
+                    <button type="button" data-qty="-1" aria-label="Giảm">−</button>
+                    <input id="qty" name="soLuong" type="number" min="1" max="@Math.Max(SP.SoLuongTon,1)" value="1" aria-label="Số lượng" />
+                    <button type="button" data-qty="1" aria-label="Tăng">+</button>
+                </div>
+                <button type="submit" class="btn outline" disabled="@(SP.SoLuongTon == 0 || SP.TrangThai == "Ngừng bán")">@Ico.I("shopping-cart-plus") Thêm vào giỏ</button>
+                <button type="submit" class="btn accent" name="muaNgay" value="true" disabled="@(SP.SoLuongTon == 0 || SP.TrangThai == "Ngừng bán")">Mua ngay</button>
+            </form>
+        </div>
+    </div>
+
+    <section class="spec">
+        <h2>Mô tả sản phẩm</h2>
+        <p class="prose-p">@SP.MoTa</p>
+        <h2 style="margin-top:28px">Thông số kỹ thuật</h2>
+        <table class="tbl spec-tbl">
+            <tbody>
+            @foreach (var d in thongSo)
+            {
+                <tr><th scope="row">@d.Ten</th><td>@d.GiaTri @d.DonVi</td></tr>
+            }
+                <tr><th scope="row">Thương hiệu</th><td>@SP.ThuongHieu</td></tr>
+                <tr><th scope="row">Nước sản xuất</th><td>@SP.NuocSanXuat</td></tr>
+                <tr><th scope="row">Nhóm sản phẩm</th><td>@SP.NhomSanPham</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    @if (lienQuan.Any())
+    {
+        <section class="section-sub">
+            <h2>Sản phẩm cùng danh mục</h2>
+            <div class="grid">@foreach (var sp in lienQuan) { <partial name="_SanPhamCard" model="sp" /> }</div>
+        </section>
+    }
+</div>

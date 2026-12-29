@@ -1,0 +1,15 @@
+@model List<Crumb>
+@{ var quayLai = Model.Count >= 2 ? Model[^2].Url : "/"; }
+<div class="crumbbar">
+    <button type="button" class="btn sm ghost-dark" data-back data-fallback="@quayLai">@Ico.I("arrow-left") Quay lại</button>
+    <nav class="crumbs" aria-label="Đường dẫn">
+        <ol>
+            @for (int i = 0; i < Model.Count; i++)
+            {
+                var c = Model[i];
+                if (i == Model.Count - 1 || c.Url == null) { <li aria-current="page">@c.Text</li> }
+                else { <li><a href="@c.Url">@c.Text</a></li> }
+            }
+        </ol>
+    </nav>
+</div>

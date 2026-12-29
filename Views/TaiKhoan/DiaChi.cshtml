@@ -1,0 +1,35 @@
+@model SoDiaChiVM
+@{ ViewData["Title"] = "Địa chỉ giao hàng"; ViewData["Crumbs"] = new List<Crumb> { new Crumb("Trang chủ", Url.Action("Index", "Home")), new Crumb("Tài khoản", Url.Action("HoSo", "TaiKhoan")), new Crumb("Địa chỉ giao hàng") }; }
+<div class="wrap section narrow-lg">
+    <h1 class="page-title">Địa chỉ giao hàng</h1>
+    <div class="subnav">
+        <a asp-action="HoSo">Hồ sơ</a>
+        <a asp-action="DonHangCuaToi">Đơn hàng</a>
+        <a class="on" asp-action="DiaChi">Địa chỉ giao hàng</a>
+    </div>
+
+    <div class="addr-grid">
+        @foreach (var r in Model.DanhSach)
+        {
+            <div class="panel">
+                <strong>@r.TenNguoiNhan</strong> <span class="muted">· @r.SDTNhan</span>
+                <p>@r.DiaChi</p>
+                <form asp-action="DiaChiXoa" method="post" data-confirm="Xóa địa chỉ này?">
+                    <input type="hidden" name="ma" value="@r.MaDC" />
+                    <button class="btn sm danger" type="submit">Xóa</button>
+                </form>
+            </div>
+        }
+        @if (Model.DanhSach.Count == 0) { <div class="empty"><h3>Chưa có địa chỉ nào</h3><p>Thêm địa chỉ để chọn nhanh khi đặt hàng.</p></div> }
+    </div>
+
+    <form asp-action="DiaChiThem" method="post" class="panel">
+        <h2>Thêm địa chỉ mới</h2>
+        <div class="row2">
+            <div class="field"><label for="tenNguoiNhan">Người nhận</label><input asp-for="Form.TenNguoiNhan" id="tenNguoiNhan" required maxlength="100" /><span asp-validation-for="Form.TenNguoiNhan" class="field-err"></span></div>
+            <div class="field"><label for="sdtNhan">SĐT người nhận</label><input asp-for="Form.SdtNhan" id="sdtNhan" required inputmode="tel" pattern="[0-9]{10}" title="Nhập 10 chữ số" /><span asp-validation-for="Form.SdtNhan" class="field-err"></span></div>
+        </div>
+        <div class="field"><label for="diaChi">Địa chỉ</label><input asp-for="Form.DiaChi" id="diaChi" required maxlength="255" placeholder="Số nhà, đường, xã/phường, tỉnh/thành phố" /><span asp-validation-for="Form.DiaChi" class="field-err"></span></div>
+        <button class="btn" type="submit">Lưu địa chỉ</button>
+    </form>
+</div>

@@ -1,0 +1,54 @@
+﻿@model BangFormVM
+@{
+    Layout = "_AdminLayout";
+    var M = Model.Meta;
+    var hang = Model.GiaTri;
+    var sua = Model.LaSua;
+    ViewData["Title"] = (sua ? "Sửa " : "Thêm ") + M.TenDon; ViewData["Crumbs"] = new List<Crumb> { new Crumb("Tổng quan", Url.Action("Index", "Admin")), new Crumb(M.Ten, M.Slug == "phieu-bao-hanh" ? Url.Action("BaoHanh", "Admin") : Url.Action("Bang", "Admin", new { id = M.Slug })), new Crumb(sua ? "Sửa" : "Thêm") };
+}
+<div asp-validation-summary="ModelOnly" class="alert bad"></div>
+<form asp-action="BangLuu" asp-route-id="@M.Slug" method="post" class="panel form-grid">
+    <input type="hidden" name="maGoc" value="@Model.MaGoc" />
+    @foreach (var t in M.Truong)
+    {
+        var v = hang.TryGetValue(t.Ten, out var x) ? x : "";
+        var laKhoa = M.LaKhoa(t.Ten);
+        var wide = t.Kieu == "textarea" ? "wide" : "";
+        <div class="field @wide">
+            <label for="f-@t.Ten">@t.Nhan</label>
+            @if (laKhoa && (sua || t.TuSinh))
+            {
+                <input id="f-@t.Ten" name="@t.Ten" value="@v" readonly placeholder="@(t.TuSinh && !sua ? "Tự động tạo" : "")" />
+                if (sua && t.NguonBang != null) { <small class="hint">@Model.HienKhoaNgoai(t, v)</small> }
+            }
+            else if (t.CoDinh != null)
+            {
+                <input id="f-@t.Ten" name="@t.Ten" value="@t.CoDinh" readonly />
+            }
+            else if (t.Kieu == "select")
+            {
+                <select id="f-@t.Ten" name="@t.Ten" required="@t.BatBuoc">
+                    @if (!t.BatBuoc || !sua) { <option value="">Chọn…</option> }
+                    @foreach (var o in Model.LuaChonCua(t)) { <option value="@o.v" selected="@(o.v == v)">@o.l</option> }
+                </select>
+            }
+            else if (t.Kieu == "textarea")
+            {
+                <textarea id="f-@t.Ten" name="@t.Ten" rows="3" required="@t.BatBuoc" maxlength="@BangData.DoDai(M, t.Ten)">@v</textarea>
+            }
+            else if (t.Kieu == "password")
+            {
+                <input id="f-@t.Ten" name="@t.Ten" type="password" autocomplete="new-password" required="@(t.BatBuoc && !sua)" minlength="6" placeholder="@(sua ? "Để trống nếu không đổi" : "")" />
+            }
+            else
+            {
+                <input id="f-@t.Ten" name="@t.Ten" type="@t.Kieu" value="@v" required="@t.BatBuoc" step="@(t.Kieu == "number" ? "any" : null)" min="@(t.Kieu == "number" ? "0" : null)" maxlength="@(t.Kieu is "number" or "date" ? null : BangData.DoDai(M, t.Ten))" />
+            }
+            @if (!string.IsNullOrEmpty(t.Goi)) { <small class="hint">@t.Goi</small> }
+        </div>
+    }
+    <div class="form-actions wide">
+        <button class="btn" type="submit">Lưu @M.TenDon</button>
+        <a class="btn ghost-dark" asp-action="@(M.Slug == "phieu-bao-hanh" ? "BaoHanh" : "Bang")" asp-route-id="@(M.Slug == "phieu-bao-hanh" ? null : M.Slug)">Hủy</a>
+    </div>
+</form>

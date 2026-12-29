@@ -1,0 +1,99 @@
+@using Microsoft.AspNetCore.Routing
+@model DanhSachSanPhamVM
+@{
+    ViewData["Title"] = "Sản phẩm";
+    var L = Model.Loc;
+    string? tk = L.TuKhoa, dm = L.DanhMuc, th = L.ThuongHieu, nuoc = L.Nuoc, gia = L.KhoangGia, sx = L.SapXep;
+    var pt = Model.PhanTrang;
+    var crumbs = new List<Crumb> { new("Trang chủ", Url.Action("Index", "Home")), new("Sản phẩm", string.IsNullOrEmpty(dm) ? null : Url.Action("Index", "SanPham")) };
+    if (!string.IsNullOrEmpty(dm)) crumbs.Add(new Crumb(dm));
+    ViewData["Crumbs"] = crumbs;
+    var giaNhan = new Dictionary<string, string> { ["duoi2"] = "Dưới 2 triệu", ["2-5"] = "2 – 5 triệu", ["5-10"] = "5 – 10 triệu", ["tren10"] = "Trên 10 triệu" };
+    var loc = new Dictionary<string, string?> { ["tuKhoa"] = tk, ["danhMuc"] = dm, ["thuongHieu"] = th, ["nuoc"] = nuoc, ["khoangGia"] = gia, ["sapXep"] = sx };
+    var chips = new List<(string Nhan, string Url)>();
+    foreach (var kv in loc.Where(x => !string.IsNullOrEmpty(x.Value)))
+    {
+        var con = new RouteValueDictionary(loc.Where(x => x.Key != kv.Key && !string.IsNullOrEmpty(x.Value)).ToDictionary(x => x.Key, x => (object?)x.Value));
+        var nhan = kv.Key switch { "tuKhoa" => "Từ khóa: " + kv.Value, "nuoc" => "Sản xuất tại " + kv.Value, "khoangGia" => giaNhan.GetValueOrDefault(kv.Value!, kv.Value!), "sapXep" => kv.Value == "gia-tang" ? "Giá tăng dần" : "Giá giảm dần", _ => kv.Value! };
+        chips.Add((nhan, Url.Action("Index", "SanPham", con)!));
+    }
+}
+<div class="wrap section">
+    <h1 class="page-title">Sản phẩm điện gia dụng</h1>
+    @* Form lọc chỉ bọc cột bộ lọc: thẻ sản phẩm có form "Thêm vào giỏ" riêng, HTML không cho form lồng nhau. *@
+    <div class="catalog">
+        <form method="get" class="filters" role="search" aria-label="Bộ lọc">
+            <div class="field">
+                <label for="tuKhoa">Từ khóa</label>
+                <input id="tuKhoa" name="tuKhoa" value="@tk" placeholder="Tên sản phẩm hoặc nhóm" />
+            </div>
+            <div class="field">
+                <label for="danhMuc">Danh mục</label>
+                <select id="danhMuc" name="danhMuc">
+                    <option value="">Tất cả danh mục</option>
+                    @foreach (var d in Model.DanhMuc) { <option value="@d" selected="@(d == dm)">@d</option> }
+                </select>
+            </div>
+            <div class="field">
+                <label for="thuongHieu">Thương hiệu</label>
+                <select id="thuongHieu" name="thuongHieu">
+                    <option value="">Tất cả thương hiệu</option>
+                    @foreach (var t in Model.ThuongHieu) { <option value="@t" selected="@(t == th)">@t</option> }
+                </select>
+            </div>
+            <div class="field">
+                <label for="nuoc">Nước sản xuất</label>
+                <select id="nuoc" name="nuoc">
+                    <option value="">Tất cả nước sản xuất</option>
+                    @foreach (var n in Model.NuocSanXuat) { <option value="@n" selected="@(n == nuoc)">@n</option> }
+                </select>
+            </div>
+            <div class="field">
+                <label for="khoangGia">Khoảng giá</label>
+                <select id="khoangGia" name="khoangGia">
+                    <option value="">Mọi mức giá</option>
+                    <option value="duoi2" selected="@(gia == "duoi2")">Dưới 2 triệu</option>
+                    <option value="2-5" selected="@(gia == "2-5")">2 – 5 triệu</option>
+                    <option value="5-10" selected="@(gia == "5-10")">5 – 10 triệu</option>
+                    <option value="tren10" selected="@(gia == "tren10")">Trên 10 triệu</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="sapXep">Sắp xếp</label>
+                <select id="sapXep" name="sapXep">
+                    <option value="">Mặc định</option>
+                    <option value="gia-tang" selected="@(sx == "gia-tang")">Giá tăng dần</option>
+                    <option value="gia-giam" selected="@(sx == "gia-giam")">Giá giảm dần</option>
+                </select>
+            </div>
+            <button class="btn block" type="submit">Áp dụng bộ lọc</button>
+            <a class="btn ghost-dark block" asp-action="Index">Xóa bộ lọc</a>
+        </form>
+
+        <section aria-live="polite">
+            <p class="result-count">@pt.Tong sản phẩm</p>
+            @if (chips.Count > 0)
+            {
+                <div class="fchips" aria-label="Bộ lọc đang áp dụng">
+                    @foreach (var c in chips) { <a class="fchip" href="@c.Url" title="Bỏ bộ lọc này">@c.Nhan <span aria-hidden="true">×</span></a> }
+                    <a class="link" asp-action="Index">Xóa tất cả</a>
+                </div>
+            }
+            @if (Model.SanPham.Count == 0)
+            {
+                <div class="empty">
+                    <h3>Không tìm thấy sản phẩm phù hợp</h3>
+                    <p>Thử bỏ bớt bộ lọc hoặc đổi từ khóa tìm kiếm.</p>
+                    <a class="btn" asp-action="Index">Xem tất cả sản phẩm</a>
+                </div>
+            }
+            else
+            {
+                <div class="grid">
+                    @foreach (var sp in Model.SanPham) { <partial name="_SanPhamCard" model="sp" /> }
+                </div>
+                @if (pt.TongTrang > 1) { <partial name="_PhanTrang" model="pt" /> }
+            }
+        </section>
+    </div>
+</div>

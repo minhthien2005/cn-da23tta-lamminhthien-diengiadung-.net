@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" fill="none">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e4ebf8"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6aa2ff"/>
+      <stop offset=".55" stop-color="#2f62e0"/>
+      <stop offset="1" stop-color="#16348f"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9cc2ff"/>
+      <stop offset="1" stop-color="#2d5fd6"/>
+    </linearGradient>
+    <linearGradient id="dark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a3b5f"/>
+      <stop offset="1" stop-color="#121d36"/>
+    </linearGradient>
+    <radialGradient id="floor" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Nền trang trí -->
+  <circle cx="400" cy="90" r="62" fill="#fff" opacity=".06"/>
+  <path d="M30 300 Q240 250 450 300" stroke="#fff" stroke-opacity=".18" stroke-dasharray="4 7"/>
+
+  <!-- Sàn -->
+  <ellipse cx="240" cy="290" rx="235" ry="26" fill="url(#floor)"/>
+  <ellipse cx="240" cy="288" rx="215" ry="14" stroke="#9cc2ff" stroke-opacity=".55" stroke-width="2"/>
+
+  <!-- Máy lạnh treo tường -->
+  <g>
+    <rect x="44" y="22" width="170" height="46" rx="12" fill="url(#body)"/>
+    <rect x="44" y="56" width="170" height="12" rx="6" fill="#d3ddef"/>
+    <path d="M60 60h138" stroke="#b9c7e2" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="196" cy="36" r="3" fill="#2fd38f"/>
+    <rect x="58" y="32" width="40" height="8" rx="4" fill="#e3eaf7"/>
+    <g stroke="#cfe2ff" stroke-width="2.4" stroke-linecap="round" opacity=".85">
+      <path d="M80 80q8 8 0 16"/>
+      <path d="M129 80q8 8 0 16"/>
+      <path d="M178 80q8 8 0 16"/>
+    </g>
+  </g>
+
+  <!-- Máy lọc không khí -->
+  <g>
+    <ellipse cx="38" cy="286" rx="22" ry="5" fill="#0b1f55" opacity=".25"/>
+    <rect x="18" y="196" width="40" height="90" rx="12" fill="url(#body)"/>
+    <rect x="24" y="204" width="28" height="14" rx="7" fill="#1b2c4f"/>
+    <circle cx="38" cy="211" r="3" fill="#5dd7ff"/>
+    <g fill="#c9d6ec">
+      <circle cx="30" cy="232" r="2"/><circle cx="38" cy="232" r="2"/><circle cx="46" cy="232" r="2"/>
+      <circle cx="30" cy="242" r="2"/><circle cx="38" cy="242" r="2"/><circle cx="46" cy="242" r="2"/>
+      <circle cx="30" cy="252" r="2"/><circle cx="38" cy="252" r="2"/><circle cx="46" cy="252" r="2"/>
+      <circle cx="30" cy="262" r="2"/><circle cx="38" cy="262" r="2"/><circle cx="46" cy="262" r="2"/>
+    </g>
+  </g>
+
+  <!-- Tủ lạnh 2 cánh -->
+  <g>
+    <ellipse cx="113" cy="287" rx="50" ry="6" fill="#0b1f55" opacity=".28"/>
+    <rect x="66" y="104" width="94" height="182" rx="12" fill="url(#body)"/>
+    <path d="M113 108v174" stroke="#cdd8ec" stroke-width="2"/>
+    <rect x="104" y="150" width="4" height="46" rx="2" fill="#aebdd9"/>
+    <rect x="118" y="150" width="4" height="46" rx="2" fill="#aebdd9"/>
+    <rect x="80" y="118" width="22" height="14" rx="4" fill="#1b2c4f"/>
+    <path d="M85 125h12" stroke="#5dd7ff" stroke-width="2" stroke-linecap="round"/>
+    <rect x="70" y="276" width="86" height="6" rx="3" fill="#cfd9ec"/>
+  </g>
+
+  <!-- Máy giặt cửa trước -->
+  <g>
+    <ellipse cx="213" cy="287" rx="50" ry="6" fill="#0b1f55" opacity=".28"/>
+    <rect x="168" y="176" width="90" height="110" rx="12" fill="url(#body)"/>
+    <path d="M168 200h90" stroke="#d3ddef" stroke-width="2"/>
+    <rect x="178" y="183" width="30" height="10" rx="5" fill="#1b2c4f"/>
+    <circle cx="242" cy="188" r="6" fill="#e3eaf7" stroke="#c3d0e8" stroke-width="2"/>
+    <circle cx="213" cy="243" r="30" fill="#e7edf8" stroke="#c9d5ea" stroke-width="5"/>
+    <circle cx="213" cy="243" r="21" fill="url(#glass)"/>
+    <path d="M193 248q10-7 20 0t20 0v8a21 21 0 0 1-40 0z" fill="#fff" opacity=".35"/>
+    <path d="M203 231a14 14 0 0 1 10-4" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+  </g>
+
+  <!-- Nồi cơm điện trên máy giặt -->
+  <g>
+    <path d="M184 152h58v14q0 10-10 10h-38q-10 0-10-10z" fill="url(#body)"/>
+    <path d="M181 153q0-17 32-17t32 17z" fill="#f7faff" stroke="#d3ddef" stroke-width="2"/>
+    <rect x="207" y="130" width="12" height="6" rx="3" fill="#ff8a3d"/>
+    <rect x="200" y="158" width="26" height="10" rx="5" fill="#1b2c4f"/>
+    <circle cx="207" cy="163" r="2" fill="#ffb27d"/>
+    <path d="M214 163h7" stroke="#5dd7ff" stroke-width="2" stroke-linecap="round"/>
+    <g stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".55">
+      <path d="M206 124q-4-5 0-10t0-10"/>
+      <path d="M220 124q-4-5 0-10t0-10"/>
+    </g>
+  </g>
+
+  <!-- Nồi chiên không dầu -->
+  <g>
+    <ellipse cx="288" cy="287" rx="26" ry="5" fill="#0b1f55" opacity=".28"/>
+    <path d="M268 246q0-10 10-10h20q10 0 10 10v34q0 6-6 6h-28q-6 0-6-6z" fill="url(#dark)"/>
+    <rect x="274" y="242" width="28" height="10" rx="5" fill="#33466e"/>
+    <circle cx="288" cy="247" r="2.4" fill="#ff8a3d"/>
+    <rect x="272" y="258" width="32" height="22" rx="5" fill="#1b2a49" stroke="#3a4e78" stroke-width="1.5"/>
+    <rect x="282" y="266" width="12" height="4" rx="2" fill="#5b6f99"/>
+  </g>
+
+  <!-- Smart tivi trên kệ -->
+  <g>
+    <ellipse cx="394" cy="287" rx="86" ry="7" fill="#0b1f55" opacity=".28"/>
+    <rect x="318" y="246" width="152" height="40" rx="8" fill="url(#body)"/>
+    <path d="M394 250v32" stroke="#d3ddef" stroke-width="2"/>
+    <rect x="352" y="262" width="20" height="4" rx="2" fill="#b9c7e2"/>
+    <rect x="416" y="262" width="20" height="4" rx="2" fill="#b9c7e2"/>
+    <rect x="386" y="214" width="16" height="32" rx="3" fill="#1b2c4f"/>
+    <rect x="370" y="240" width="48" height="7" rx="3.5" fill="#1b2c4f"/>
+    <rect x="314" y="110" width="160" height="106" rx="8" fill="#0f1a31"/>
+    <rect x="320" y="116" width="148" height="94" rx="4" fill="url(#screen)"/>
+    <path d="M320 186l30-26 22 18 30-30 28 24 18-14 20 16v26H320z" fill="#0f2a78" opacity=".55"/>
+    <path d="M320 196l40-22 30 16 40-24 38 22v22H320z" fill="#0a1f5e" opacity=".55"/>
+    <circle cx="440" cy="138" r="10" fill="#ffd23f" opacity=".9"/>
+    <path d="M330 116l44 0-60 94-0 0z" fill="#fff" opacity=".08"/>
+  </g>
+
+  <!-- Lấp lánh -->
+  <g fill="#ffd23f">
+    <path d="M262 108l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/>
+    <path d="M300 74l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" opacity=".8"/>
+  </g>
+  <g fill="#fff">
+    <path d="M236 70l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" opacity=".7"/>
+    <path d="M14 150l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" opacity=".6"/>
+    <circle cx="330" cy="88" r="2" opacity=".6"/>
+    <circle cx="150" cy="96" r="2" opacity=".5"/>
+  </g>
+</svg>

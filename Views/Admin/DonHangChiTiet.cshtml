@@ -1,0 +1,66 @@
+﻿@model DonHangChiTietVM
+@{
+    var D = Model.DonHang;
+    Layout = "_AdminLayout"; ViewData["Title"] = "Đơn hàng " + D.MaDH; ViewData["Crumbs"] = new List<Crumb> { new Crumb("Tổng quan", Url.Action("Index", "Admin")), new Crumb("Đơn hàng", Url.Action("DonHang", "Admin")), new Crumb(D.MaDH) };
+    var tiep = Model.TrangThaiTiep;   // trạng thái được phép chuyển tới
+}
+<div class="admin-cols">
+    <section class="panel">
+        <div class="panel-head"><h2>Chi tiết đơn hàng</h2><span class="chip @Dinhdang.LopChip(D.TrangThai)">@D.TrangThai</span></div>
+        <div class="tbl-wrap">
+        <table class="tbl">
+            <thead><tr><th>Sản phẩm</th><th class="num">Đơn giá</th><th class="num">SL</th><th class="num">Thành tiền</th></tr></thead>
+            <tbody>
+            @foreach (var i in D.Items)
+            {
+                <tr><td><span class="mini" aria-hidden="true">@Ico.I(i.Icon)</span> @i.TenSP <span class="muted">(@i.MaSP)</span></td><td class="num">@i.DonGia.VND()</td><td class="num">@i.SoLuong</td><td class="num">@i.ThanhTien.VND()</td></tr>
+            }
+            <tr><th colspan="3" scope="row">Tổng cộng</th><td class="num"><strong>@D.TongTien.VND()</strong></td></tr>
+            </tbody>
+        </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Cập nhật trạng thái</h2>
+        <form asp-action="CapNhatDonHang" method="post">
+            <input type="hidden" name="id" value="@D.MaDH" />
+            <div class="field">
+                <label for="trangThai">Trạng thái đơn</label>
+                @if (tiep.Length == 0)
+                {
+                    <p><span class="chip @Dinhdang.LopChip(D.TrangThai)">@D.TrangThai</span> <span class="muted">Đơn đã kết thúc, không đổi trạng thái được nữa.</span></p>
+                }
+                else
+                {
+                    <select id="trangThai" name="trangThai" data-huy-xac-nhan="Hủy đơn @D.MaDH? Hàng sẽ được hoàn lại kho.">
+                        @foreach (var s in tiep) { <option>@s</option> }
+                    </select>
+                }
+            </div>
+            @if (tiep.Length > 0) { <button class="btn block" type="submit">Cập nhật</button> }
+        </form>
+        <p class="hint">Nhân viên xử lý: @(Model.NhanVienXuLy ?? (tiep.Length == 0 ? (D.TrangThai == "Đã hủy" ? "không có (khách tự hủy đơn)" : "không có") : "chưa có (sẽ ghi nhận khi bạn cập nhật)"))</p>
+    </section>
+</div>
+
+<div class="admin-cols">
+    <section class="panel">
+        <h2>Khách hàng &amp; giao hàng</h2>
+        <dl class="kv">
+            <div><dt>Khách hàng</dt><dd>@Model.KhachHang<br /><span class="muted">@Model.LienHeKhach</span></dd></div>
+            <div><dt>Ngày đặt</dt><dd>@D.NgayDat.ToString("dd/MM/yyyy HH:mm")</dd></div>
+            <div><dt>Địa chỉ giao hàng</dt><dd>@D.NguoiNhan · @D.SdtNhan<br />@D.DiaChiGiao</dd></div>
+            <div><dt>Vận chuyển</dt><dd>@(Model.VanChuyen ?? (D.TrangThai == "Đã hủy" ? "Không giao (đơn đã hủy)" : "Chưa tạo phiếu giao hàng"))</dd></div>
+        </dl>
+        @if (Model.VanChuyen == null && D.TrangThai == "Chờ xử lý") { <a class="btn sm ghost-dark" asp-action="BangForm" asp-route-id="giao-hang" asp-route-maDH="@D.MaDH">Tạo phiếu giao hàng</a> }
+    </section>
+    <section class="panel">
+        <h2>Thanh toán</h2>
+        <dl class="kv one">
+            <div><dt>Phương thức</dt><dd>@D.PhuongThuc</dd></div>
+            <div><dt>Trạng thái</dt><dd><span class="chip @Dinhdang.LopChip(D.TrangThaiThanhToan)">@D.TrangThaiThanhToan</span></dd></div>
+            <div><dt>Số tiền</dt><dd>@D.TongTien.VND()</dd></div>
+        </dl>
+    </section>
+</div>

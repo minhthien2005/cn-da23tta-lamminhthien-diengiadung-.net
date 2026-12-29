@@ -1,0 +1,59 @@
+@model DonHangCuaToiVM
+@{
+    ViewData["Title"] = "Đơn hàng của tôi"; ViewData["Crumbs"] = new List<Crumb> { new Crumb("Trang chủ", Url.Action("Index", "Home")), new Crumb("Tài khoản", Url.Action("HoSo", "TaiKhoan")), new Crumb("Đơn hàng của tôi") };
+    var buoc = new[] { "Chờ xử lý", "Đang giao", "Đã giao" };
+}
+<div class="wrap section narrow-lg">
+    <h1 class="page-title">Đơn hàng của tôi</h1>
+    <div class="subnav">
+        <a asp-action="HoSo">Hồ sơ</a>
+        <a class="on" asp-action="DonHangCuaToi">Đơn hàng</a>
+        <a asp-action="DiaChi">Địa chỉ giao hàng</a>
+    </div>
+
+    @if (Model.DonHang.Count == 0)
+    {
+        <div class="empty"><h3>Bạn chưa có đơn hàng nào</h3><p>Đơn hàng sau khi đặt sẽ xuất hiện ở đây để bạn theo dõi.</p>
+            <a class="btn" asp-controller="SanPham" asp-action="Index">Xem sản phẩm</a></div>
+    }
+    @foreach (var d in Model.DonHang)
+    {
+        var vt = Array.IndexOf(buoc, d.TrangThai);
+        <article class="panel order-card">
+            <div class="result-head">
+                <div><strong>@d.MaDH</strong><div class="meta">Đặt ngày @d.NgayDat.ToString("dd/MM/yyyy HH:mm")</div></div>
+                <div><span class="chip @Dinhdang.LopChip(d.TrangThai)">@d.TrangThai</span> <span class="chip @Dinhdang.LopChip(d.TrangThaiThanhToan)">@d.TrangThaiThanhToan</span></div>
+            </div>
+            @if (d.TrangThai != "Đã hủy")
+            {
+                <ol class="steps" aria-label="Tiến trình đơn hàng">
+                    @for (int i = 0; i < buoc.Length; i++)
+                    {
+                        <li class="@(i < vt ? "done" : i == vt ? "now" : "")">@(i == 0 ? "Đã đặt" : buoc[i])</li>
+                    }
+                </ol>
+            }
+            <table class="tbl lines">
+                <tbody>
+                @foreach (var i in d.Items)
+                {
+                    <tr><td><span class="mini" aria-hidden="true">@Ico.I(i.Icon)</span> @i.TenSP</td><td class="num">× @i.SoLuong</td><td class="num">@i.ThanhTien.VND()</td></tr>
+                }
+                <tr><th colspan="2" scope="row">Tổng cộng (@d.PhuongThuc)</th><td class="num"><strong>@d.TongTien.VND()</strong></td></tr>
+                </tbody>
+            </table>
+            <dl class="kv">
+                <div><dt>Giao đến</dt><dd>@d.NguoiNhan · @d.SdtNhan<br />@d.DiaChiGiao</dd></div>
+                <div><dt>Vận chuyển</dt><dd>@if (d.VanChuyen != null) { @d.VanChuyen } else { <text>Chưa có thông tin giao hàng</text> }</dd></div>
+            </dl>
+            @if (d.TrangThai == "Chờ xử lý")
+            {
+                <form asp-action="HuyDon" method="post" data-confirm="Hủy đơn @d.MaDH?">
+                    <input type="hidden" name="maDH" value="@d.MaDH" />
+                    <button class="btn sm danger" type="submit">Hủy đơn</button>
+                </form>
+            }
+        </article>
+    }
+    @if (Model.PhanTrang.TongTrang > 1) { <partial name="_PhanTrang" model="Model.PhanTrang" /> }
+</div>

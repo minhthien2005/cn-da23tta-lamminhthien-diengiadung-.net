@@ -1,0 +1,100 @@
+﻿@{
+    var act = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var rid = ViewContext.RouteData.Values["id"]?.ToString() ?? "";
+    bool admin = User.IsInRole("Admin");
+    string On(string a) => act == a || (a == "SanPham" && act == "SanPhamForm") || (a == "DonHang" && act == "DonHangChiTiet") || (a == "BaoHanh" && act == "BaoHanh") || (a == "BaoHanh" && (act == "BangForm" || act == "Bang") && rid == "phieu-bao-hanh") ? "on" : "";
+    string Bg(string slug) => (act == "Bang" || act == "BangForm") && rid == slug ? "on" : "";
+    Microsoft.AspNetCore.Html.IHtmlContent Ico(string d) => Html.Raw("<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\">" + d + "</svg>");
+    var cr = ViewData["Crumbs"] as List<Crumb>;
+    if (cr != null && !admin) cr = cr.Where(c => c.Text != "Tổng quan").ToList();   // nhân viên không có trang Tổng quan
+    var ten = User.Identity?.Name ?? "";
+    var chuCai = ten.Trim().Length > 0 ? ten.Trim().Split(' ').Last().Substring(0, 1).ToUpper() : "?";
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - Quản trị</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="admin-body">
+<div class="admin" id="admin">
+    <aside class="side" id="side" aria-label="Thanh điều hướng quản trị">
+        <div class="side-head">
+            <a class="logo" asp-controller="Admin" asp-action="@(admin ? "Index" : "DonHang")">
+                <span class="logo-mark"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></span>
+                <span>Quản trị</span>
+            </a>
+            <button type="button" class="side-close" data-side aria-label="Đóng menu">×</button>
+        </div>
+        <nav aria-label="Menu quản trị">
+            @if (admin) { <a class="@On("Index")" asp-controller="Admin" asp-action="Index">@Ico("<rect x='3' y='3' width='7' height='9' rx='1.5'/><rect x='14' y='3' width='7' height='5' rx='1.5'/><rect x='14' y='12' width='7' height='9' rx='1.5'/><rect x='3' y='16' width='7' height='5' rx='1.5'/>")Tổng quan</a> }
+            @if (admin) { <a class="@On("BaoCao")" asp-controller="Admin" asp-action="BaoCao">@Ico("<path d='M4 20V10M10 20V4M16 20v-7M22 20H2'/>")Báo cáo doanh thu</a> }
+
+            <details class="grp" data-k="ban-hang" open>
+                <summary>Bán hàng</summary>
+                <a class="@On("DonHang")" asp-controller="Admin" asp-action="DonHang">@Ico("<path d='M6 3h12v18l-3-2-3 2-3-2-3 2z'/><path d='M9 8h6M9 12h6'/>")Đơn hàng</a>
+                <a class="@Bg("thanh-toan")" asp-controller="Admin" asp-action="Bang" asp-route-id="thanh-toan">@Ico("<rect x='3' y='5' width='18' height='14' rx='2'/><path d='M3 10h18'/>")Thanh toán</a>
+                <a class="@Bg("giao-hang")" asp-controller="Admin" asp-action="Bang" asp-route-id="giao-hang">@Ico("<path d='M2 6h11v10H2zM13 9h4l4 4v3h-8'/><circle cx='7' cy='18' r='1.8'/><circle cx='17' cy='18' r='1.8'/>")Giao hàng</a>
+            </details>
+
+            <details class="grp" data-k="san-pham" open>
+                <summary>Sản phẩm</summary>
+                <a class="@On("SanPham")" asp-controller="Admin" asp-action="SanPham">@Ico("<path d='M21 8 12 3 3 8v8l9 5 9-5z'/><path d='M3 8l9 5 9-5M12 13v8'/>")Sản phẩm</a>
+                <a class="@Bg("danh-muc")" asp-controller="Admin" asp-action="Bang" asp-route-id="danh-muc">@Ico("<path d='M3 12V4h8l10 10-8 8z'/><circle cx='7.5' cy='8.5' r='1.2'/>")Danh mục</a>
+                <a class="@Bg("nhom-san-pham")" asp-controller="Admin" asp-action="Bang" asp-route-id="nhom-san-pham">@Ico("<path d='m12 3 9 5-9 5-9-5z'/><path d='m3 13 9 5 9-5'/>")Nhóm sản phẩm</a>
+                <a class="@Bg("thuong-hieu")" asp-controller="Admin" asp-action="Bang" asp-route-id="thuong-hieu">@Ico("<circle cx='12' cy='9' r='5'/><path d='m8.5 13.5-1.5 7 5-3 5 3-1.5-7'/>")Thương hiệu</a>
+                <a class="@Bg("nuoc-san-xuat")" asp-controller="Admin" asp-action="Bang" asp-route-id="nuoc-san-xuat">@Ico("<circle cx='12' cy='12' r='9'/><path d='M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18'/>")Nước sản xuất</a>
+                <a class="@Bg("thong-so")" asp-controller="Admin" asp-action="Bang" asp-route-id="thong-so">@Ico("<path d='M4 6h16M4 12h10M4 18h7'/>")Thông số kỹ thuật</a>
+                <a class="@Bg("nhom-thong-so")" asp-controller="Admin" asp-action="Bang" asp-route-id="nhom-thong-so">@Ico("<rect x='3' y='4' width='18' height='16' rx='2'/><path d='M3 10h18M9 10v10'/>")Thông số theo nhóm</a>
+            </details>
+
+            <details class="grp" data-k="bao-hanh" open>
+                <summary>Bảo hành</summary>
+                <a class="@On("BaoHanh")" asp-controller="Admin" asp-action="BaoHanh">@Ico("<path d='M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z'/><path d='m9 12 2 2 4-4'/>")Phiếu bảo hành</a>
+                <a class="@Bg("chi-tiet-bao-hanh")" asp-controller="Admin" asp-action="Bang" asp-route-id="chi-tiet-bao-hanh">@Ico("<path d='M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'/>")Chi tiết bảo hành</a>
+                <a class="@Bg("chinh-sach-bao-hanh")" asp-controller="Admin" asp-action="Bang" asp-route-id="chinh-sach-bao-hanh">@Ico("<path d='M6 3h9l3 3v15H6z'/><path d='M9 12h6M9 16h6'/>")Chính sách bảo hành</a>
+                <a class="@Bg("thanh-phan")" asp-controller="Admin" asp-action="Bang" asp-route-id="thanh-phan">@Ico("<circle cx='12' cy='12' r='3'/><path d='M12 2v4M12 18v4M2 12h4M18 12h4'/>")Thành phần</a>
+                <a class="@Bg("sua-chua")" asp-controller="Admin" asp-action="Bang" asp-route-id="sua-chua">@Ico("<path d='M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z'/>")Sửa chữa</a>
+            </details>
+
+            @if (admin) {
+            <details class="grp" data-k="con-nguoi" open>
+                <summary>Con người</summary>
+                <a class="@Bg("khach-hang")" asp-controller="Admin" asp-action="Bang" asp-route-id="khach-hang">@Ico("<circle cx='9' cy='8' r='3.5'/><path d='M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6'/><path d='M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.5.6 3.5 2.6 3.5 6'/>")Khách hàng</a>
+                <a class="@Bg("dia-chi-giao-hang")" asp-controller="Admin" asp-action="Bang" asp-route-id="dia-chi-giao-hang">@Ico("<path d='M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z'/><circle cx='12' cy='10' r='2.5'/>")Địa chỉ giao hàng</a>
+                <a class="@Bg("nhan-vien")" asp-controller="Admin" asp-action="Bang" asp-route-id="nhan-vien">@Ico("<rect x='4' y='3' width='16' height='18' rx='2'/><circle cx='12' cy='10' r='2.5'/><path d='M7.5 17c.8-2 2.5-3 4.5-3s3.7 1 4.5 3'/>")Nhân viên</a>
+            </details>
+            }
+        </nav>
+        <div class="side-foot">
+            <a asp-controller="Home" asp-action="Index">@Ico("<path d='M14 4h6v6M20 4l-9 9M18 14v6H4V6h6'/>")Xem website bán hàng</a>
+        </div>
+    </aside>
+    <div class="side-overlay" data-side></div>
+    <div class="admin-main">
+        <div class="admin-top">
+            <h1>
+                <button type="button" class="side-toggle" data-side aria-controls="side" aria-label="Mở menu"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+                @ViewData["Title"]
+            </h1>
+            <div class="who">
+                <span class="who-name"><span class="avatar" aria-hidden="true">@chuCai</span><span class="who-text">@ten</span> <span class="chip mute">@(admin ? "Quản trị viên" : "Nhân viên")</span></span>
+                <form asp-controller="TaiKhoan" asp-action="DangXuat" method="post"><button class="btn sm ghost-dark" type="submit">Đăng xuất</button></form>
+            </div>
+        </div>
+        <div class="admin-content">
+            @if (cr != null) { <partial name="_Crumbs" model="cr" /> }
+            @RenderBody()
+        </div>
+    </div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite" data-init="@TempData["Toast"]"></div>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

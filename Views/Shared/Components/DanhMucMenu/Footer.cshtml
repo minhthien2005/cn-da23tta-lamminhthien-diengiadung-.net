@@ -1,0 +1,2 @@
+@model List<DanhMucVM>
+@foreach (var dm in Model) { <a asp-controller="SanPham" asp-action="Index" asp-route-danhMuc="@dm.Ten">@dm.Ten</a> }

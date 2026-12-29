@@ -1,0 +1,26 @@
+@model QuenMatKhauVM
+@{
+    ViewData["Title"] = "Quên mật khẩu";
+    ViewData["Crumbs"] = new List<Crumb> { new("Trang chủ", Url.Action("Index", "Home")), new("Đăng nhập", Url.Action("DangNhap", "TaiKhoan")), new("Quên mật khẩu") };
+    bool daGui = Model.DaGui;
+}
+<div class="wrap section">
+    <div class="auth">
+        <h1>Quên mật khẩu</h1>
+        @if (daGui)
+        {
+            <div class="alert ok" role="status">Nếu <strong>@Model.Email</strong> đã đăng ký, hướng dẫn đặt lại mật khẩu sẽ được gửi tới email này.</div>
+            <p class="hint">Đây là bản demo giao diện nên chưa gửi email thật. Khi làm backend, nối chức năng này với dịch vụ gửi email.</p>
+            <a class="btn block" asp-action="DangNhap">Quay lại đăng nhập</a>
+        }
+        else
+        {
+            <p class="muted">Nhập email đã đăng ký, chúng tôi sẽ gửi hướng dẫn đặt lại mật khẩu.</p>
+            <form asp-action="QuenMatKhau" method="post">
+                <div class="field"><label for="email">Email</label><input asp-for="Email" id="email" type="email" required autocomplete="email" autofocus /><span asp-validation-for="Email" class="field-err"></span></div>
+                <button class="btn block" type="submit">Gửi hướng dẫn</button>
+            </form>
+            <p class="auth-alt"><a class="link" asp-action="DangNhap">Quay lại đăng nhập</a></p>
+        }
+    </div>
+</div>

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <!-- Extension C# Dev Kit (VS Code) gắn file .targets cần .NET 10 vào terminal, làm "dotnet run" lỗi trên máy chỉ có .NET 8/9.
+       Khi build/chạy từ terminal thì bỏ file đó; lúc VS Code phân tích dự án (DesignTimeBuild) vẫn giữ nguyên. -->
+  <PropertyGroup Condition="'$(DesignTimeBuild)' != 'true' and $(CustomAfterMicrosoftCommonTargets.Contains('Microsoft.NET.ProjectData.targets'))">
+    <CustomAfterMicrosoftCommonTargets></CustomAfterMicrosoftCommonTargets>
+    <CustomAfterMicrosoftCommonCrossTargetingTargets></CustomAfterMicrosoftCommonCrossTargetingTargets>
+    <EnableProjectDataOnBuild>false</EnableProjectDataOnBuild>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="5.2.2" />
+  </ItemGroup>
+
+</Project>

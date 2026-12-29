@@ -1,0 +1,117 @@
+@model TrangChuVM
+@{
+    ViewData["Title"] = "Trang chủ";
+    // Ảnh banner: chép ảnh vào wwwroot/images/banner/banner-trang-chu.jpg (1920x700, chữ nằm ở nửa trái).
+    // Chưa có ảnh thì banner dùng nền xanh đậm + thẻ sản phẩm nổi bật bên phải.
+    var banner = Model.Banner;
+    var noiBat = Model.NoiBat;
+    var anhNoiBat = noiBat?.AnhUrl;
+}
+
+<section class="hero @(banner != null ? "has-img" : "")" style="@(banner != null ? $"--banner:url('{banner}')" : null)">
+    <div class="wrap hero-grid">
+        <div class="hero-text">
+            <span class="eyebrow">@Ico.I("sparkles") Ưu đãi cuối năm · Thanh toán khi nhận hàng</span>
+            <h1>Nâng cấp tổ ấm với thiết bị <span class="hl">chính hãng</span></h1>
+            <p>Tủ lạnh, máy giặt, máy lạnh và đồ dùng nhà bếp từ Toshiba, LG, Samsung, Sharp, Panasonic, Philips… Giá rõ ràng, bảo hành chính hãng, tra cứu bảo hành chỉ với mã phiếu.</p>
+            <div class="hero-actions">
+                <a class="btn accent lg" asp-controller="SanPham" asp-action="Index">Mua sắm ngay @Ico.I("arrow-right")</a>
+                <a class="btn ghost lg" asp-controller="BaoHanh" asp-action="TraCuu">@Ico.I("shield-check") Tra cứu bảo hành</a>
+            </div>
+            <ul class="hero-points">
+                <li>@Ico.I("badge-check") Hàng chính hãng 100%</li>
+                <li>@Ico.I("truck") Giao hàng tận nơi toàn quốc</li>
+            </ul>
+        </div>
+        @if (banner == null && noiBat != null)
+        {
+            <div class="hero-art" aria-hidden="true">
+                <div class="hero-ring"></div>
+                <a class="spot" asp-controller="SanPham" asp-action="ChiTiet" asp-route-id="@noiBat.MaSP" tabindex="-1">
+                    <div class="spot-img @(anhNoiBat == null ? AnhWeb.Tone(noiBat.DanhMuc) : "")">
+                        @if (anhNoiBat != null) { <img src="@anhNoiBat" alt="" /> } else { @Ico.I(noiBat.Icon) }
+                    </div>
+                    <span class="spot-tag">Nổi bật</span>
+                    <h3>@noiBat.TenSP</h3>
+                    <div class="row"><span class="price">@noiBat.GiaBan.VND()</span><span class="chip ok">Còn hàng</span></div>
+                </a>
+                <div class="float-chip fc-1"><span class="fc-ico">@Ico.I("shield-check")</span><div>Bảo hành chính hãng<small>Tra cứu bằng mã phiếu</small></div></div>
+                <div class="float-chip fc-2"><span class="fc-ico">@Ico.I("truck")</span><div>Giao hàng tận nơi<small>Thanh toán khi nhận hàng</small></div></div>
+            </div>
+        }
+    </div>
+</section>
+
+<div class="wrap">
+    <nav class="cat-row" aria-label="Danh mục sản phẩm">
+        @foreach (var dm in Model.DanhMuc)
+        {
+            <a class="cat-card" asp-controller="SanPham" asp-action="Index" asp-route-danhMuc="@dm.Ten">
+                <span class="cat-ico @AnhWeb.Tone(dm.Ten)">@Ico.I(dm.Icon)</span>
+                <span><strong>@dm.Ten</strong><small>@dm.SoSanPham sản phẩm</small></span>
+                <span class="go">@Ico.I("chevron-right")</span>
+            </a>
+        }
+    </nav>
+</div>
+
+<section class="wrap section">
+    <div class="perks-bar">
+        <div><span class="pi">@Ico.I("badge-check")</span><span><strong>Hàng chính hãng</strong><small>Rõ thương hiệu, nước sản xuất</small></span></div>
+        <div><span class="pi">@Ico.I("truck")</span><span><strong>Giao hàng tận nơi</strong><small>Theo dõi đơn đến khi nhận</small></span></div>
+        <div><span class="pi">@Ico.I("shield-check")</span><span><strong>Bảo hành minh bạch</strong><small>Tra cứu hạn bảo hành online</small></span></div>
+        <div><span class="pi">@Ico.I("credit-card")</span><span><strong>Thanh toán khi nhận hàng</strong><small>Nhận hàng, kiểm tra rồi mới trả tiền (COD)</small></span></div>
+    </div>
+</section>
+
+<section class="wrap section" style="padding-top:8px">
+    <div class="section-head">
+        <div><h2>Sản phẩm bán chạy</h2><p>Được khách hàng chọn mua nhiều nhất</p></div>
+        <a class="link" asp-controller="SanPham" asp-action="Index">Xem tất cả @Ico.I("chevron-right")</a>
+    </div>
+    <div class="grid">
+        @foreach (var sp in Model.BanChay) { <partial name="_SanPhamCard" model="sp" /> }
+    </div>
+</section>
+
+<section class="wrap section" style="padding-top:8px">
+    <div class="promo-row">
+        <a class="promo p-blue" asp-controller="SanPham" asp-action="Index" asp-route-danhMuc="Điện lạnh">
+            <span class="kicker">Mát lạnh cả nhà</span>
+            <h3>Tủ lạnh, tủ đông Inverter tiết kiệm điện</h3>
+            <p>Giữ thực phẩm tươi lâu, vận hành êm, bảo hành máy nén dài hạn.</p>
+            <span class="btn light">Khám phá ngay @Ico.I("arrow-right")</span>
+            @Ico.I("refrigerator", "big-ic")
+        </a>
+        <a class="promo p-orange" asp-controller="SanPham" asp-action="Index" asp-route-danhMuc="Nhà bếp">
+            <span class="kicker">Bếp xinh nấu ngon</span>
+            <h3>Nồi cơm, bếp từ, nồi chiên không dầu</h3>
+            <p>Đồ dùng nhà bếp chính hãng Cuckoo, Toshiba, Sunhouse, Hafele.</p>
+            <span class="btn light">Xem sản phẩm @Ico.I("arrow-right")</span>
+            @Ico.I("cooking-pot", "big-ic")
+        </a>
+    </div>
+</section>
+
+@if (Model.GoiY.Any())
+{
+    <section class="wrap section" style="padding-top:8px">
+        <div class="section-head">
+            <div><h2>Gợi ý cho bạn</h2><p>Thêm lựa chọn cho từng góc trong nhà</p></div>
+            <a class="link" asp-controller="SanPham" asp-action="Index">Xem tất cả @Ico.I("chevron-right")</a>
+        </div>
+        <div class="grid">
+            @foreach (var sp in Model.GoiY) { <partial name="_SanPhamCard" model="sp" /> }
+        </div>
+    </section>
+}
+
+<section class="wrap section" style="padding-top:8px">
+    <div class="section-head"><div><h2>Thương hiệu nổi bật</h2><p>Phân phối chính hãng các thương hiệu uy tín</p></div></div>
+    <div class="brands">
+        @foreach (var th in Model.ThuongHieu)
+        {
+            <a class="brand" asp-controller="SanPham" asp-action="Index" asp-route-thuongHieu="@th">@th</a>
+        }
+    </div>
+</section>

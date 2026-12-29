@@ -1,0 +1,55 @@
+@model GioHangVM
+@{ ViewData["Title"] = "Giỏ hàng"; ViewData["Crumbs"] = new List<Crumb> { new Crumb("Trang chủ", Url.Action("Index", "Home")), new Crumb("Giỏ hàng") }; }
+<div class="wrap section">
+    <h1 class="page-title">Giỏ hàng</h1>
+    @if (Model.Trong)
+    {
+        <div class="empty"><h3>Giỏ hàng đang trống</h3><p>Chọn sản phẩm bạn cần, chúng sẽ xuất hiện ở đây.</p><a class="btn" asp-controller="SanPham" asp-action="Index">Xem sản phẩm</a></div>
+    }
+    else
+    {
+    <div id="cart-root" class="two">
+        <div id="cart-items">
+            @foreach (var d in Model.Dong)
+            {
+                var sp = d.SanPham;
+                <div class="cart-row">
+                    <div class="mini big-mini" aria-hidden="true">
+                        @if (sp.AnhUrl != null) { <img src="@sp.AnhUrl" alt="" /> } else { @Ico.I(sp.Icon) }
+                    </div>
+                    <div class="cart-name">
+                        <a asp-controller="SanPham" asp-action="ChiTiet" asp-route-id="@sp.MaSP">@sp.TenSP</a>
+                        <div class="meta">@sp.GiaBan.VND()</div>
+                        @if (d.CanhBao != null) { <div class="field-err">@d.CanhBao</div> }
+                    </div>
+                    @* Ô số lượng: đổi số rồi rời ô (hoặc Enter) là tự gửi; nút −/+ gửi thayDoi = -1/+1. *@
+                    <form class="qty" role="group" aria-label="Số lượng @sp.TenSP" method="post" asp-action="CapNhat" data-tu-gui>
+                        <input type="hidden" name="maSP" value="@sp.MaSP" />
+                        <button type="submit" name="thayDoi" value="-1" aria-label="Giảm" disabled="@(d.SoLuong <= 1)">−</button>
+                        <input type="number" name="soLuong" min="1" max="@Math.Max(sp.SoLuongTon, 1)" value="@d.SoLuong" aria-label="Số lượng" />
+                        <button type="submit" name="thayDoi" value="1" aria-label="Tăng" disabled="@(d.SoLuong >= sp.SoLuongTon)">+</button>
+                    </form>
+                    <div class="cart-line">@d.ThanhTien.VND()</div>
+                    <form method="post" asp-action="Xoa">
+                        <input type="hidden" name="maSP" value="@sp.MaSP" />
+                        <button type="submit" class="link-btn" aria-label="Xóa @sp.TenSP">Xóa</button>
+                    </form>
+                </div>
+            }
+            <form method="post" asp-action="XoaHet" data-confirm="Xóa toàn bộ sản phẩm trong giỏ hàng?">
+                <button type="submit" class="link-btn">Xóa toàn bộ giỏ hàng</button>
+            </form>
+        </div>
+        <aside class="summary" id="cart-summary">
+            <h2>Tóm tắt đơn hàng</h2>
+            <dl>
+                <div><dt>Tạm tính (@Model.TongSoLuong sản phẩm)</dt><dd>@Model.TongTien.VND()</dd></div>
+                <div class="total"><dt>Tổng cộng</dt><dd>@Model.TongTien.VND()</dd></div>
+            </dl>
+            <a class="btn block" asp-controller="DonHang" asp-action="ThanhToan">Tiến hành đặt hàng</a>
+            <a class="btn ghost-dark block" asp-controller="SanPham" asp-action="Index">Tiếp tục mua sắm</a>
+            <p class="hint">Giỏ hàng được lưu trong phiên làm việc của bạn trên máy chủ và tự xóa khi bạn đăng xuất hoặc không thao tác quá 2 giờ.</p>
+        </aside>
+    </div>
+    }
+</div>

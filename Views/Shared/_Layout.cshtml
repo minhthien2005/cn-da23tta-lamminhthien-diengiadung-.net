@@ -1,0 +1,152 @@
+﻿@{
+    var dangNhap = User.Identity?.IsAuthenticated == true;
+    var laNhanVien = User.IsInRole("Admin") || User.IsInRole("NhanVien");
+    var act = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var hd = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    string On(string c) => act == c ? "on" : "";
+    string OnHome(string a) => act == "Home" && hd == a ? "on" : "";
+    var crumbs = ViewData["Crumbs"] as List<Crumb>;
+    var maND = dangNhap ? User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value : "";
+    var vaiTro = User.IsInRole("Admin") ? "Admin" : User.IsInRole("NhanVien") ? "NhanVien" : dangNhap ? "KhachHang" : "";
+    // Chữ cái đầu của tên (để trống tên thì không lỗi).
+    var chuDau = (User.Identity?.Name ?? "").Trim().Split(' ').Last().FirstOrDefault(char.IsLetterOrDigit);
+    var avatar = chuDau == default ? "?" : char.ToUpper(chuDau).ToString();
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="@(ViewData["Desc"] ?? "Điện Gia Dụng Mạnh - thiết bị điện gia dụng chính hãng, bảo hành chính hãng, giao hàng tận nơi.")" />
+    <title>@ViewData["Title"] - Điện Gia Dụng Mạnh</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231dc98a'/%3E%3Cpath fill='white' d='M13 2 4 14h6l-1 8 9-12h-6z'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body data-user="@maND" data-role="@vaiTro">
+<a class="skip" href="#noidung">Bỏ qua điều hướng</a>
+<header class="site-header">
+    <div class="wrap topbar" id="topbar">
+        <a class="logo" asp-controller="Home" asp-action="Index" aria-label="Điện Gia Dụng Mạnh - Trang chủ">
+            <span class="logo-mark"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></span>
+            <span class="logo-text">Điện Gia Dụng Mạnh<small>Chính hãng · Giá tốt</small></span>
+        </a>
+        <form class="search" asp-controller="SanPham" asp-action="Index" method="get" role="search">
+            <input type="search" name="tuKhoa" placeholder="Tìm kiếm sản phẩm" aria-label="Tìm sản phẩm" />
+            <button type="submit" aria-label="Tìm">@Ico.I("search")</button>
+        </form>
+        <nav class="nav" id="mainnav" aria-label="Điều hướng chính">
+            <a class="@OnHome("Index")" asp-controller="Home" asp-action="Index">Trang chủ</a>
+            <details class="dd">
+                <summary>Danh mục</summary>
+                <div class="menu">
+                    @await Component.InvokeAsync("DanhMucMenu", new { kieu = "menu" })
+                    <a asp-controller="SanPham" asp-action="Index">@Ico.I("store") Tất cả sản phẩm</a>
+                </div>
+            </details>
+            <a class="@On("SanPham")" asp-controller="SanPham" asp-action="Index">Sản phẩm</a>
+            <a class="@On("BaoHanh")" asp-controller="BaoHanh" asp-action="TraCuu">Bảo hành</a>
+            <a class="@OnHome("GioiThieu")" asp-controller="Home" asp-action="GioiThieu">Giới thiệu</a>
+            @if (!laNhanVien) { <a class="cart-link @On("GioHang")" asp-controller="GioHang" asp-action="Index">@Ico.I("shopping-cart") Giỏ hàng @await Component.InvokeAsync("GioHangDem")</a> }
+            @if (!dangNhap) { <a class="nav-dk" asp-controller="TaiKhoan" asp-action="DangKy">@Ico.I("user-round") Đăng ký tài khoản</a> }
+        </nav>
+        <div class="account">
+            @if (dangNhap)
+            {
+                <details class="user-menu">
+                    <summary><span class="avatar" aria-hidden="true">@avatar</span><span class="uname" title="@User.Identity!.Name">@User.Identity!.Name</span></summary>
+                    <div class="menu">
+                        @if (laNhanVien) { <a asp-controller="Admin" asp-action="Index">Trang quản trị</a> }
+                        else
+                        {
+                            <a asp-controller="TaiKhoan" asp-action="DonHangCuaToi">Đơn hàng của tôi</a>
+                            <a asp-controller="TaiKhoan" asp-action="DiaChi">Địa chỉ giao hàng</a>
+                        }
+                        <a asp-controller="TaiKhoan" asp-action="HoSo">Hồ sơ &amp; mật khẩu</a>
+                        <form asp-controller="TaiKhoan" asp-action="DangXuat" method="post"><button type="submit">Đăng xuất</button></form>
+                    </div>
+                </details>
+            }
+            else
+            {
+                <a class="btn sm ghost-dark btn-dn" asp-controller="TaiKhoan" asp-action="DangNhap" aria-label="Đăng nhập">@Ico.I("user-round") <span>Đăng nhập</span></a>
+                <a class="btn sm btn-dk" asp-controller="TaiKhoan" asp-action="DangKy">Đăng ký</a>
+            }
+        </div>
+        <button class="menu-btn" type="button" aria-label="Mở menu" aria-expanded="false" aria-controls="mainnav" data-menu>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+    </div>
+</header>
+
+@if (crumbs != null) { <div class="crumb-sticky"><div class="wrap"><partial name="_Crumbs" model="crumbs" /></div></div> }
+
+<main id="noidung">@RenderBody()</main>
+
+<footer class="site-footer">
+    <div class="foot-cta">
+        <div class="wrap">
+            <div><strong>Cần tư vấn chọn thiết bị cho gia đình?</strong><p>Gọi ngay cho cửa hàng, nhân viên hỗ trợ từ @ThongTinShop.GioLamViec.ToLower().</p></div>
+            <a class="btn" href="tel:@ThongTinShop.HotlineSo">@Ico.I("phone") @ThongTinShop.Hotline</a>
+        </div>
+    </div>
+    <div class="wrap foot">
+        <div>
+            <a class="logo" asp-controller="Home" asp-action="Index">
+                <span class="logo-mark"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></span>
+                <span>@ThongTinShop.Ten</span>
+            </a>
+            <p>Thiết bị điện gia dụng chính hãng cho mọi gia đình. Bảo hành chính hãng, giao hàng tận nơi.</p>
+            <ul class="contact-list">
+                <li>@Ico.I("map-pin") <span>@ThongTinShop.DiaChi</span></li>
+                <li>@Ico.I("phone") <span>Hotline: <a href="tel:@ThongTinShop.HotlineSo">@ThongTinShop.Hotline</a></span></li>
+                <li>@Ico.I("mail") <span><a href="mailto:@ThongTinShop.Email">@ThongTinShop.Email</a></span></li>
+                <li>@Ico.I("clock") <span>@ThongTinShop.GioLamViec</span></li>
+            </ul>
+        </div>
+        <div>
+            <strong>Mua sắm</strong>
+            <a asp-controller="SanPham" asp-action="Index">Tất cả sản phẩm</a>
+            @await Component.InvokeAsync("DanhMucMenu", new { kieu = "footer" })
+            @if (!laNhanVien) { <a asp-controller="GioHang" asp-action="Index">Giỏ hàng</a> }
+        </div>
+        <div>
+            <strong>Hỗ trợ khách hàng</strong>
+            <a asp-controller="BaoHanh" asp-action="TraCuu">Tra cứu bảo hành</a>
+            <a asp-controller="Home" asp-action="ChinhSach" asp-route-id="bao-hanh">Chính sách bảo hành</a>
+            <a asp-controller="Home" asp-action="ChinhSach" asp-route-id="van-chuyen">Vận chuyển</a>
+            <a asp-controller="Home" asp-action="ChinhSach" asp-route-id="thanh-toan">Hướng dẫn thanh toán</a>
+            <a asp-controller="Home" asp-action="ChinhSach" asp-route-id="bao-mat">Chính sách bảo mật</a>
+        </div>
+        <div>
+            <strong>Về cửa hàng</strong>
+            <a asp-controller="Home" asp-action="GioiThieu">Giới thiệu</a>
+            @if (dangNhap)
+            {
+                if (laNhanVien) { <a asp-controller="Admin" asp-action="Index">Trang quản trị</a> }
+                else { <a asp-controller="TaiKhoan" asp-action="DonHangCuaToi">Đơn hàng của tôi</a> }
+                <a asp-controller="TaiKhoan" asp-action="HoSo">Hồ sơ</a>
+            }
+            else
+            {
+                <a asp-controller="TaiKhoan" asp-action="DangNhap">Đăng nhập</a>
+                <a asp-controller="TaiKhoan" asp-action="DangKy">Đăng ký</a>
+            }
+        </div>
+    </div>
+    <div class="foot-bottom"><div class="wrap"><span>© @DateTime.Now.Year @ThongTinShop.Ten. Bảo lưu mọi quyền.</span><span class="pay"><span>Thanh toán khi nhận hàng (COD)</span></span></div></div>
+</footer>
+
+<div class="lien-he-noi" aria-label="Liên hệ cửa hàng">
+    <a class="lhn zalo" href="https://zalo.me/@ThongTinShop.HotlineSo" target="_blank" rel="noopener" title="Chat Zalo: @ThongTinShop.Hotline"><b>Zalo</b><span class="lhn-nhan">Zalo: @ThongTinShop.Hotline</span></a>
+    <a class="lhn goi" href="tel:@ThongTinShop.HotlineSo" title="Gọi @ThongTinShop.Hotline">@Ico.I("phone")<span class="lhn-nhan">Gọi: @ThongTinShop.Hotline</span></a>
+    <a class="lhn mail" href="mailto:@ThongTinShop.Email" title="Gửi email: @ThongTinShop.Email">@Ico.I("mail")<span class="lhn-nhan">@ThongTinShop.Email</span></a>
+</div>
+<button type="button" id="to-top" class="to-top" aria-label="Lên đầu trang" hidden>@Ico.I("arrow-up")</button>
+<div id="toast" class="toast" role="status" aria-live="polite" data-init="@TempData["Toast"]"></div>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,31 @@
+@model DanhSachAdminVM<DonHangVM>
+@{
+    Layout = "_AdminLayout"; ViewData["Title"] = "Quản lý đơn hàng"; ViewData["Crumbs"] = new List<Crumb> { new Crumb("Tổng quan", Url.Action("Index", "Admin")), new Crumb("Đơn hàng") };
+    string? tt = Model.TrangThai;
+    var tabs = new[] { "", "Chờ xử lý", "Đang giao", "Đã giao", "Đã hủy" };
+}
+<div class="tabs" aria-label="Lọc theo trạng thái">
+    @foreach (var t in tabs)
+    {
+        <a class="tab @((tt ?? "") == t ? "on" : "")" asp-action="DonHang" asp-route-trangThai="@t">@(t == "" ? "Tất cả" : t)</a>
+    }
+</div>
+<div class="panel tbl-wrap">
+    <table class="tbl">
+        <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Ngày đặt</th><th class="num">Tổng tiền</th><th>Thanh toán</th><th>Trạng thái</th><th><span class="sr">Thao tác</span></th></tr></thead>
+        <tbody>
+        @foreach (var d in Model.Items)
+        {
+            <tr>
+                <td>@d.MaDH</td><td>@d.KhachHang</td><td>@d.NgayDat.ToString("dd/MM/yyyy")</td>
+                <td class="num">@d.TongTien.VND()</td>
+                <td>@d.PhuongThuc<br /><span class="chip @Dinhdang.LopChip(d.TrangThaiThanhToan)">@d.TrangThaiThanhToan</span></td>
+                <td><span class="chip @Dinhdang.LopChip(d.TrangThai)">@d.TrangThai</span></td>
+                <td class="actions"><a class="btn sm ghost-dark" asp-action="DonHangChiTiet" asp-route-id="@d.MaDH">Chi tiết</a></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    @if (Model.Items.Count == 0) { <div class="empty"><h3>Chưa có đơn hàng ở trạng thái này</h3></div> }
+</div>
+@if (Model.PhanTrang.TongTrang > 1) { <partial name="_PhanTrang" model="Model.PhanTrang" /> }

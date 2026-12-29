@@ -1,0 +1,12 @@
+@model string?
+@{ var dangKy = Model == "dangky"; }
+<aside class="auth-side">
+    <a class="logo" asp-controller="Home" asp-action="Index">
+        <span class="logo-mark"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></span>
+        <span>@ThongTinShop.Ten</span>
+    </a>
+    @if (dangKy) { <h2>Trở thành khách hàng của cửa hàng</h2> }
+    else { <h2>Mua sắm thiết bị<br />gia dụng <em>dễ dàng hơn</em></h2> }
+    @* Ảnh minh họa SVG: wwwroot/images/banner/dang-nhap.svg (nền trong suốt, hòa vào nền xanh). *@
+    <div class="auth-art"><img src="~/images/banner/dang-nhap.svg" alt="" asp-append-version="true" /></div>
+</aside>

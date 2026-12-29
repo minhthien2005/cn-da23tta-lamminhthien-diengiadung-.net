@@ -1,0 +1,23 @@
+@model List<DanhMucVM>
+@{
+    ViewData["Title"] = "Giới thiệu";
+    ViewData["Crumbs"] = new List<Crumb> { new("Trang chủ", Url.Action("Index", "Home")), new("Giới thiệu") };
+}
+<div class="wrap section narrow-lg prose">
+    <h1 class="page-title">Giới thiệu về @ThongTinShop.Ten</h1>
+    <p class="lead">Chúng tôi bán thiết bị điện gia dụng chính hãng cho gia đình, từ nhà bếp, điện lạnh đến giặt ủi và làm mát.</p>
+    <h2>Vì sao chọn chúng tôi</h2>
+    <div class="promises">
+        <div><h3>Hàng chính hãng</h3><p>Sản phẩm có thương hiệu và nước sản xuất rõ ràng, thông số kỹ thuật đầy đủ trên từng trang.</p></div>
+        <div><h3>Bảo hành minh bạch</h3><p>Mỗi sản phẩm có một phiếu bảo hành. Bạn tự tra cứu hạn bảo hành và tiến độ sửa chữa.</p></div>
+        <div><h3>Giao hàng tận nơi</h3><p>Giao tận nơi qua shipper, thanh toán khi nhận hàng (COD), theo dõi đơn từ lúc đặt đến khi giao.</p></div>
+    </div>
+    <h2>Danh mục kinh doanh</h2>
+    <ul class="plain">
+        @foreach (var dm in Model)
+        {
+            <li><a class="link" asp-controller="SanPham" asp-action="Index" asp-route-danhMuc="@dm.Ten">@dm.Ten</a></li>
+        }
+    </ul>
+    <div class="hero-actions"><a class="btn" asp-controller="SanPham" asp-action="Index">Xem sản phẩm</a></div>
+</div>

@@ -1,0 +1,26 @@
+@model ChinhSachVM
+@{
+    string id = Model.Id, ten = Model.Ten;
+    var doan = Model.Doan;
+    var ds = Model.DanhSach;
+    ViewData["Title"] = ten;
+    ViewData["Crumbs"] = new List<Crumb> { new("Trang chủ", Url.Action("Index", "Home")), new("Chính sách & hỗ trợ"), new(ten) };
+}
+<div class="wrap section">
+    <div class="catalog">
+        <aside class="filters" aria-label="Danh sách chính sách">
+            <strong>Chính sách &amp; hỗ trợ</strong>
+            <ul class="plain side-list">
+                @foreach (var c in ds)
+                {
+                    <li><a class="@(c.Id == id ? "on" : "")" asp-action="ChinhSach" asp-route-id="@c.Id">@c.Ten</a></li>
+                }
+            </ul>
+        </aside>
+        <article class="prose">
+            <h1 class="page-title">@ten</h1>
+            @foreach (var d in doan) { <p>@d</p> }
+            <p class="hint">Cần hỗ trợ thêm? Gọi hotline @ThongTinShop.Hotline.</p>
+        </article>
+    </div>
+</div>

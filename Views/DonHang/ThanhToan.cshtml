@@ -1,0 +1,67 @@
+﻿@model ThanhToanVM
+@{
+    ViewData["Title"] = "Đặt hàng"; ViewData["Crumbs"] = new List<Crumb> { new Crumb("Trang chủ", Url.Action("Index", "Home")), new Crumb("Giỏ hàng", Url.Action("Index", "GioHang")), new Crumb("Đặt hàng") };
+    var kh = Model.KhachHang;
+    var gio = Model.GioHang;
+}
+<div class="wrap section">
+    <h1 class="page-title">Đặt hàng</h1>
+    @if (kh == null)
+    {
+        <div class="empty"><h3>Tài khoản @(User.IsInRole("Admin") ? "quản trị viên" : "nhân viên") không đặt hàng được</h3><p>Đăng nhập bằng tài khoản khách hàng để mua sắm.</p></div>
+    }
+    else
+    {
+    <form asp-controller="DonHang" asp-action="DatHang" method="post" class="two" id="order-form">
+        <div class="stack">
+            <section class="panel">
+                <h2>Khách hàng</h2>
+                <p class="kv-line"><strong>@kh.HoTen</strong></p>
+                @if (string.IsNullOrWhiteSpace(kh.HoTen) || (kh.SDT ?? "").Length != 10)
+                {
+                    <p class="field-err">Tài khoản chưa có họ tên hoặc số điện thoại. <a asp-controller="TaiKhoan" asp-action="HoSo">Cập nhật Hồ sơ</a> trước khi đặt hàng.</p>
+                }
+            </section>
+
+            <fieldset class="panel">
+                <legend>Địa chỉ giao hàng</legend>
+                <div class="row2">
+                    <div class="field"><label for="tenNguoiNhan">Tên người nhận</label><input asp-for="Form.TenNguoiNhan" id="tenNguoiNhan" readonly /><span asp-validation-for="Form.TenNguoiNhan" class="field-err"></span></div>
+                    <div class="field"><label for="sdtNhan">SĐT nhận</label><input asp-for="Form.SdtNhan" id="sdtNhan" readonly /><span asp-validation-for="Form.SdtNhan" class="field-err"></span></div>
+                </div>
+                <div class="field"><label for="diaChi">Địa chỉ</label><input asp-for="Form.DiaChi" id="diaChi" required maxlength="255" /><span asp-validation-for="Form.DiaChi" class="field-err"></span></div>
+            </fieldset>
+
+            <fieldset class="panel">
+                <legend>Phương thức thanh toán</legend>
+                <input type="hidden" name="Form.PhuongThuc" value="COD" />
+                <p class="kv-line"><strong>Thanh toán khi nhận hàng (COD)</strong></p>
+            </fieldset>
+        </div>
+
+        <aside class="summary">
+            <h2>Đơn hàng của bạn</h2>
+            <div id="order-lines">
+                @foreach (var d in gio.Dong)
+                {
+                    <div class="order-line"><span>@d.SanPham.TenSP × @d.SoLuong</span><span>@d.ThanhTien.VND()</span></div>
+                    @if (d.CanhBao != null) { <div class="field-err">@d.CanhBao</div> }
+                }
+            </div>
+            <dl>
+                <div class="total"><dt>Tổng cộng</dt><dd id="order-total">@gio.TongTien.VND()</dd></div>
+            </dl>
+            <button class="btn block" type="submit" id="btn-order" disabled="@gio.Trong">Đặt hàng</button>
+            @if (gio.Trong)
+            {
+                <p class="hint" id="order-empty">Giỏ hàng đang trống. <a asp-controller="SanPham" asp-action="Index">Chọn sản phẩm</a> trước khi đặt hàng.</p>
+            }
+            else
+            {
+                <a class="btn ghost-dark block" asp-controller="GioHang" asp-action="Index">Sửa giỏ hàng</a>
+            }
+        </aside>
+    </form>
+    }
+</div>
+@section Scripts { @if (kh != null) { <script>DGDM.initCheckout();</script> } }

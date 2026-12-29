@@ -1,0 +1,17 @@
+# Thư mục biên dịch
+bin/
+obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Tệp chứa thông tin bí mật
+appsettings.Development.json
+TaiKhoan.txt
+*.env
+
+# Hệ điều hành
+Thumbs.db
+.DS_Store

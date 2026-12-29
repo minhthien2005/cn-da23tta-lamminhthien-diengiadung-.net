@@ -1,0 +1,45 @@
+@model DangKyVM
+@{
+    ViewData["Title"] = "Đăng ký";
+}
+<div class="auth-page">
+    <div class="auth-shell">
+        <partial name="_AuthSide" model="@("dangky")" />
+        <div class="auth-main">
+            <h1>Tạo tài khoản</h1>
+            <p class="muted">Chỉ mất 1 phút để đặt hàng, lưu địa chỉ giao hàng và theo dõi đơn.</p>
+            @if (!ViewData.ModelState.IsValid) { <div class="alert bad" role="alert">@Ico.I("lock") <div asp-validation-summary="All"></div></div> }
+            <form asp-controller="TaiKhoan" asp-action="DangKy" method="post">
+                <input type="hidden" asp-for="ReturnUrl" />
+                <div class="field">
+                    <label for="hoTen">Họ tên</label>
+                    <div class="ifield">@Ico.I("user-round")<input asp-for="HoTen" id="hoTen" required maxlength="100" autocomplete="name" placeholder="Nguyễn Văn A" /></div>
+                </div>
+                <div class="row2">
+                    <div class="field">
+                        <label for="email">Email</label>
+                        <div class="ifield">@Ico.I("mail")<input asp-for="Email" id="email" type="email" required maxlength="100" autocomplete="email" placeholder="ten@gmail.com" /></div>
+                    </div>
+                    <div class="field">
+                        <label for="sdt">Số điện thoại</label>
+                        <div class="ifield">@Ico.I("phone")<input asp-for="Sdt" id="sdt" required inputmode="tel" pattern="[0-9]{10}" title="Nhập 10 chữ số" autocomplete="tel" placeholder="10 chữ số" /></div>
+                    </div>
+                </div>
+                <div class="row2">
+                    <div class="field">
+                        <label for="matKhau">Mật khẩu</label>
+                        <div class="ifield">@Ico.I("lock")<input asp-for="MatKhau" id="matKhau" type="password" required minlength="6" autocomplete="new-password" placeholder="Ít nhất 6 ký tự" /><button type="button" class="eye" data-eye aria-label="Hiện mật khẩu">@Ico.I("eye")</button></div>
+                    </div>
+                    <div class="field">
+                        <label for="nhapLai">Nhập lại mật khẩu</label>
+                        <div class="ifield">@Ico.I("lock")<input asp-for="NhapLai" id="nhapLai" type="password" required minlength="6" autocomplete="new-password" placeholder="Nhập lại" /><button type="button" class="eye" data-eye aria-label="Hiện mật khẩu">@Ico.I("eye")</button></div>
+                    </div>
+                </div>
+                <button class="btn block" type="submit" style="margin-top:4px">@Ico.I("user-plus") Tạo tài khoản</button>
+                <p class="terms">Bằng việc đăng ký, bạn đồng ý với <a class="link" asp-controller="Home" asp-action="ChinhSach" asp-route-id="bao-mat">chính sách bảo mật</a> của cửa hàng.</p>
+            </form>
+            <div class="auth-or">Đã có tài khoản?</div>
+            <a class="btn outline block" asp-action="DangNhap" asp-route-returnUrl="@Model.ReturnUrl">@Ico.I("log-in") Đăng nhập</a>
+        </div>
+    </div>
+</div>

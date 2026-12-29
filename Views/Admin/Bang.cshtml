@@ -1,0 +1,60 @@
+@model BangVM
+@{
+    Layout = "_AdminLayout"; ViewData["Title"] = Model.Meta.Ten; ViewData["Crumbs"] = new List<Crumb> { new Crumb("Tổng quan", Url.Action("Index", "Admin")), new Crumb(Model.Meta.Ten) };
+    var M = Model.Meta;
+    string? tk = Model.TuKhoa;
+    var hang = Model.Hang;
+    bool IsChip(string c) => c is "TrangThai" or "VaiTro";
+    bool chiXem = DienTuGiaDung.Controllers.AdminController.ChiXem(M.Slug, User);
+}
+<div class="toolbar">
+    <form method="get" class="inline-search" role="search">
+        <input type="search" name="tuKhoa" value="@tk" placeholder="Tìm trong @M.Ten.ToLower()" aria-label="Tìm kiếm" />
+        <button class="btn" type="submit">Tìm</button>
+    </form>
+    @if (!chiXem) { <a class="btn" asp-action="BangForm" asp-route-id="@M.Slug">Thêm @M.TenDon</a> }
+</div>
+<div class="panel tbl-wrap">
+    <table class="tbl">
+        <thead>
+            <tr>
+                @foreach (var c in M.Cot) { <th>@(M.Lay(c)?.Nhan ?? c)</th> }
+                @if (!chiXem) { <th><span class="sr">Thao tác</span></th> }
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var r in hang)
+        {
+            <tr>
+                @foreach (var c in M.Cot)
+                {
+                    var t = M.Lay(c)!;
+                    var v = r.GetValueOrDefault(c, "");
+                    if (IsChip(c) && v != "") { <td><span class="chip @Dinhdang.LopChip(v)">@v</span></td> }
+                    else if (t.Kieu == "number") { <td class="num">@t.HienThi(v)</td> }
+                    else if (t.NguonBang != null) { <td>@Model.HienKhoaNgoai(t, v)</td> }
+                    else { <td>@t.HienThi(v)</td> }
+                }
+                @if (!chiXem) {
+                <td class="actions">
+                    @if (BangData.LyDoKhoa(M.Slug, r) is string khoa)
+                    {
+                        <span class="chip mute" title="Không sửa / xóa được: @khoa">Đã khóa</span>
+                    }
+                    else
+                    {
+                    <a class="btn sm ghost-dark" asp-action="BangForm" asp-route-id="@M.Slug" asp-route-ma="@M.KhoaCua(r)">Sửa</a>
+                    <form asp-action="BangXoa" method="post" class="inline" data-confirm="Xóa @M.TenDon @M.KhoaCua(r)?">
+                        <input type="hidden" name="id" value="@M.Slug" /><input type="hidden" name="ma" value="@M.KhoaCua(r)" />
+                        <button type="submit" class="btn sm danger">Xóa</button>
+                    </form>
+                    }
+                </td>
+                }
+            </tr>
+        }
+        </tbody>
+    </table>
+    @if (hang.Count == 0) { <div class="empty"><h3>Chưa có @M.TenDon nào</h3>@if (!chiXem) { <p>Nhấn "Thêm @M.TenDon" để tạo mới.</p> }</div> }
+</div>
+@if (Model.PhanTrang.TongTrang > 1) { <partial name="_PhanTrang" model="Model.PhanTrang" /> }

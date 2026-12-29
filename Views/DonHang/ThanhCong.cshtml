@@ -1,0 +1,14 @@
+@model DatHangThanhCongVM
+@{ ViewData["Title"] = "Đặt hàng thành công"; }
+<div class="wrap section narrow">
+    <div class="done">
+        <div class="done-mark" aria-hidden="true">@Ico.I("check")</div>
+        <h1>Đặt hàng thành công</h1>
+        <p>Cảm ơn @Model.HoTen. Mã đơn hàng của bạn là <strong>@Model.MaDH</strong>.</p>
+        <p>Bạn sẽ thanh toán khi nhận hàng.</p>
+        <div class="hero-actions">
+            <a class="btn" asp-controller="TaiKhoan" asp-action="DonHangCuaToi">Xem đơn hàng của tôi</a>
+            <a class="btn ghost-dark" asp-controller="SanPham" asp-action="Index">Tiếp tục mua sắm</a>
+        </div>
+    </div>
+</div>

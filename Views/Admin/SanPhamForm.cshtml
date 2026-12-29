@@ -1,0 +1,95 @@
+﻿@model SanPhamFormVM
+@{
+    Layout = "_AdminLayout";
+    var sua = Model.LaSua;
+    var sp = Model.SanPham;
+    ViewData["Title"] = sua ? "Sửa sản phẩm" : "Thêm sản phẩm"; ViewData["Crumbs"] = new List<Crumb> { new Crumb("Tổng quan", Url.Action("Index", "Admin")), new Crumb("Sản phẩm", Url.Action("SanPham", "Admin")), new Crumb(sua ? "Sửa sản phẩm" : "Thêm sản phẩm") };
+}
+<div asp-validation-summary="All" class="alert bad"></div>
+<form asp-action="SanPhamLuu" method="post" enctype="multipart/form-data" class="panel form-grid">
+    <input type="hidden" name="maGoc" value="@Model.MaGoc" />
+    <div class="field"><label for="MaSP">Mã sản phẩm</label><input asp-for="SanPham.MaSP" id="MaSP" readonly="@sua" required maxlength="10" /><span asp-validation-for="SanPham.MaSP" class="field-err"></span></div>
+    <div class="field wide2"><label for="TenSP">Tên sản phẩm</label><input asp-for="SanPham.TenSP" id="TenSP" required maxlength="200" /><span asp-validation-for="SanPham.TenSP" class="field-err"></span></div>
+
+    <div class="field"><label for="DanhMuc">Danh mục</label>
+        <select id="DanhMuc" name="SanPham.DanhMuc">@foreach (var d in Model.DanhMuc) { <option selected="@(sp.DanhMuc == d)">@d</option> }</select></div>
+    <div class="field"><label for="NhomSanPham">Nhóm sản phẩm</label>
+        <select id="NhomSanPham" name="SanPham.NhomSanPham">@foreach (var n in Model.Nhom) { <option data-dm="@n.TenDM" selected="@(sp.NhomSanPham == n.TenNhom)">@n.TenNhom</option> }</select></div>
+    <div class="field"><label for="ThuongHieu">Thương hiệu</label>
+        <select id="ThuongHieu" name="SanPham.ThuongHieu">@foreach (var t in Model.ThuongHieu) { <option selected="@(sp.ThuongHieu == t)">@t</option> }</select></div>
+    <div class="field"><label for="NuocSanXuat">Nước sản xuất</label>
+        <select id="NuocSanXuat" name="SanPham.NuocSanXuat">@foreach (var n in Model.NuocSanXuat) { <option selected="@(sp.NuocSanXuat == n)">@n</option> }</select></div>
+
+    @* Thông số kỹ thuật theo nhóm (NhomThongSo): mỗi nhóm một bộ ô nhập, chỉ bộ của nhóm đang chọn được gửi đi. *@
+    @foreach (var bo in Model.BoThongSo)
+    {
+        var dangChon = bo.TenNhom == sp.NhomSanPham;
+        <fieldset class="field wide ts-nhom" data-nhom="@bo.TenNhom" hidden="@(!dangChon)" disabled="@(!dangChon)">
+            <legend>Thông số kỹ thuật — @bo.TenNhom</legend>
+            @if (bo.ThongSo.Count == 0)
+            {
+                <p class="hint">Nhóm này chưa khai báo thông số. Thêm ở mục <a class="link" asp-action="Bang" asp-route-id="nhom-thong-so">Thông số theo nhóm</a>.</p>
+            }
+            <div class="ts-grid">
+            @foreach (var t in bo.ThongSo)
+            {
+                <div class="field">
+                    <label for="ts-@bo.MaNhom-@t.MaTS">@t.Ten@(t.DonVi != "" ? " (" + t.DonVi + ")" : "")@(t.BatBuoc ? " *" : "")</label>
+                    <input id="ts-@bo.MaNhom-@t.MaTS" name="@("ts_" + t.MaTS)" value="@(dangChon ? Model.GiaTriThongSo.GetValueOrDefault(t.MaTS, "") : "")"
+                           required="@t.BatBuoc" type="@(t.LaSo ? "number" : "text")" step="any" />
+                </div>
+            }
+            </div>
+        </fieldset>
+    }
+
+    <div class="field"><label for="GiaBan">Giá bán (₫)</label><input id="GiaBan" name="SanPham.GiaBan" type="number" min="0" step="1000" value="@((long)sp.GiaBan)" required /><span asp-validation-for="SanPham.GiaBan" class="field-err"></span></div>
+    <div class="field"><label for="SoLuongTon">Số lượng tồn</label><input id="SoLuongTon" name="SanPham.SoLuongTon" type="number" min="0" value="@sp.SoLuongTon" required /><span asp-validation-for="SanPham.SoLuongTon" class="field-err"></span></div>
+    <div class="field"><label for="baoHanhToanMay">Bảo hành toàn bộ máy (tháng)</label><input id="baoHanhToanMay" name="SanPham.BaoHanhToanMay" type="number" min="1" max="120" value="@sp.BaoHanhToanMay" required />
+        <span asp-validation-for="SanPham.BaoHanhToanMay" class="field-err"></span>
+        <small class="hint">Thành phần khác (máy nén, động cơ…) khai báo ở mục Chính sách bảo hành.</small></div>
+    <div class="field"><label for="TrangThai">Trạng thái</label>
+        <select id="TrangThai" name="SanPham.TrangThai">
+            <option selected="@(sp.TrangThai != "Ngừng bán")">Đang bán</option>
+            <option selected="@(sp.TrangThai == "Ngừng bán")">Ngừng bán</option>
+        </select></div>
+
+    <div class="field wide"><label for="MoTa">Mô tả</label><textarea id="MoTa" name="SanPham.MoTa" rows="3" maxlength="255">@sp.MoTa</textarea><span asp-validation-for="SanPham.MoTa" class="field-err"></span></div>
+    <div class="field wide"><label for="anh">Hình ảnh</label>
+        @if (!string.IsNullOrEmpty(sp.HinhAnh)) { <img src="~/images/sanpham/@sp.HinhAnh" alt="" style="width:auto;height:auto;max-width:220px;max-height:160px;object-fit:contain;display:block;margin-bottom:8px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;padding:6px" /> }
+        <input id="anh" name="anh" type="file" accept=".jpg,.jpeg,.png,.webp" /><small class="hint">JPG, PNG hoặc WEBP, tối đa 2 MB. Để trống nếu giữ ảnh cũ.</small></div>
+
+    <div class="form-actions wide">
+        <button class="btn" type="submit">Lưu sản phẩm</button>
+        <a class="btn ghost-dark" asp-action="SanPham">Hủy</a>
+    </div>
+</form>
+@section Scripts {
+<script>
+    // Danh mục lọc danh sách nhóm; chọn nhóm thì tự đặt danh mục và hiện ngay bộ thông số của nhóm đó
+    // (bộ của nhóm khác bị ẩn và vô hiệu hóa nên không gửi lên server).
+    (function () {
+        const dm = document.getElementById('DanhMuc');
+        const sel = document.getElementById('NhomSanPham');
+        const doi = (cuon) => {
+            const o = sel.selectedOptions[0];
+            if (o && o.dataset.dm) dm.value = o.dataset.dm;
+            document.querySelectorAll('.ts-nhom').forEach(f => {
+                const on = f.dataset.nhom === sel.value; f.hidden = !on; f.disabled = !on;
+                if (on && cuon) {
+                    f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    const o1 = f.querySelector('input'); if (o1) setTimeout(() => o1.focus({ preventScroll: true }), 300);
+                }
+            });
+        };
+        const locNhom = () => {
+            let dau = null;
+            [...sel.options].forEach(o => { o.hidden = o.dataset.dm !== dm.value; if (!o.hidden && !dau) dau = o; });
+            if (sel.selectedOptions[0]?.hidden && dau) { sel.value = dau.value; doi(true); }
+        };
+        sel.addEventListener('change', () => doi(true));
+        dm.addEventListener('change', locNhom);
+        doi(false); locNhom();
+    })();
+</script>
+}

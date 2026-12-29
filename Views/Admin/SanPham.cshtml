@@ -1,0 +1,38 @@
+@model DanhSachAdminVM<SanPhamVM>
+@{ Layout = "_AdminLayout"; ViewData["Title"] = "Quản lý sản phẩm"; ViewData["Crumbs"] = new List<Crumb> { new Crumb("Tổng quan", Url.Action("Index", "Admin")), new Crumb("Sản phẩm") }; string? tk = Model.TuKhoa; }
+<div class="toolbar">
+    <form method="get" class="inline-search" role="search">
+        <input type="search" name="tuKhoa" value="@tk" placeholder="Tìm theo mã hoặc tên sản phẩm" aria-label="Tìm sản phẩm" />
+        <button class="btn" type="submit">Tìm</button>
+    </form>
+    <a class="btn" asp-action="SanPhamForm">Thêm sản phẩm</a>
+</div>
+<div class="panel tbl-wrap">
+    <table class="tbl">
+        <thead><tr><th>Mã</th><th>Sản phẩm</th><th>Thương hiệu</th><th>Nhóm</th><th class="num">Giá bán</th><th class="num">Tồn</th><th>Trạng thái</th><th><span class="sr">Thao tác</span></th></tr></thead>
+        <tbody>
+        @foreach (var sp in Model.Items)
+        {
+            var tt = sp.SoLuongTon == 0 ? "Hết hàng" : sp.TrangThai;
+            <tr>
+                <td>@sp.MaSP</td>
+                <td><span class="mini" aria-hidden="true">@Ico.I(sp.Icon)</span> @sp.TenSP</td>
+                <td>@sp.ThuongHieu</td>
+                <td>@sp.NhomSanPham</td>
+                <td class="num">@sp.GiaBan.VND()</td>
+                <td class="num">@sp.SoLuongTon</td>
+                <td><span class="chip @Dinhdang.LopChip(tt)">@tt</span></td>
+                <td class="actions">
+                    <a class="btn sm ghost-dark" asp-action="SanPhamForm" asp-route-id="@sp.MaSP">Sửa</a>
+                    <form asp-action="SanPhamXoa" method="post" class="inline" data-confirm="Xóa sản phẩm @sp.TenSP?">
+                        <input type="hidden" name="id" value="@sp.MaSP" />
+                        <button type="submit" class="btn sm danger">Xóa</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    @if (Model.Items.Count == 0) { <div class="empty"><h3>Không có sản phẩm nào khớp</h3><p>Đổi từ khóa hoặc thêm sản phẩm mới.</p></div> }
+</div>
+@if (Model.PhanTrang.TongTrang > 1) { <partial name="_PhanTrang" model="Model.PhanTrang" /> }

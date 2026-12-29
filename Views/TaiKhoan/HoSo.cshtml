@@ -1,0 +1,36 @@
+@model HoSoVM
+@{
+    ViewData["Title"] = "Hồ sơ";
+    ViewData["Crumbs"] = new List<Crumb> { new("Trang chủ", Url.Action("Index", "Home")), new("Hồ sơ") };
+    bool khach = Model.LaKhachHang;
+}
+<div class="wrap section narrow-lg">
+    <h1 class="page-title">Hồ sơ của tôi</h1>
+    @if (khach)
+    {
+        <div class="subnav">
+            <a class="on" asp-action="HoSo">Hồ sơ</a>
+            <a asp-action="DonHangCuaToi">Đơn hàng</a>
+            <a asp-action="DiaChi">Địa chỉ giao hàng</a>
+        </div>
+    }
+    @{
+        <form asp-action="HoSoLuu" method="post" class="panel">
+            <h2>Thông tin cá nhân</h2>
+            <div class="field"><label for="hoTen">Họ tên</label><input asp-for="Form.HoTen" id="hoTen" required maxlength="100" /><span asp-validation-for="Form.HoTen" class="field-err"></span></div>
+            <div class="field"><label for="email">Email</label><input id="email" value="@Model.Email" readonly /><small class="hint">Email dùng để đăng nhập nên không đổi được.</small></div>
+            @if (khach) { <div class="field"><label for="sdt">Số điện thoại</label><input asp-for="Form.Sdt" id="sdt" required inputmode="tel" pattern="[0-9]{10}" title="Nhập 10 chữ số" /><span asp-validation-for="Form.Sdt" class="field-err"></span></div> }
+            <button class="btn" type="submit">Lưu thay đổi</button>
+        </form>
+    }
+    <form asp-action="DoiMatKhau" method="post" class="panel" style="margin-top:16px">
+        <h2>Đổi mật khẩu</h2>
+        <div class="field"><label for="matKhauCu">Mật khẩu hiện tại</label><input id="matKhauCu" name="matKhauCu" type="password" required autocomplete="current-password" /></div>
+        <div class="row2">
+            <div class="field"><label for="matKhauMoi">Mật khẩu mới</label><input id="matKhauMoi" name="matKhauMoi" type="password" required minlength="6" autocomplete="new-password" /></div>
+            <div class="field"><label for="nhapLai">Nhập lại mật khẩu mới</label><input id="nhapLai" name="nhapLai" type="password" required minlength="6" autocomplete="new-password" /></div>
+        </div>
+        <label class="check"><input type="checkbox" data-showpw /> Hiện mật khẩu</label>
+        <button class="btn" type="submit" style="margin-top:12px">Đổi mật khẩu</button>
+    </form>
+</div>

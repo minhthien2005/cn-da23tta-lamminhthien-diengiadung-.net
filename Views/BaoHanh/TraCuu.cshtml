@@ -1,0 +1,61 @@
+@model TraCuuBaoHanhVM
+@{
+    ViewData["Title"] = "Tra cứu bảo hành"; ViewData["Crumbs"] = new List<Crumb> { new Crumb("Trang chủ", Url.Action("Index", "Home")), new Crumb("Tra cứu bảo hành") };
+    string? ma = Model.Ma;
+    var kq = Model.KetQua;
+}
+<div class="wrap section narrow">
+    <h1 class="page-title">Tra cứu bảo hành</h1>
+    <form method="get" class="lookup">
+        <div class="field">
+            <label for="ma">Mã phiếu bảo hành</label>
+            <input id="ma" name="ma" value="@ma" placeholder="Nhập mã phiếu bảo hành" required />
+        </div>
+        <button class="btn" type="submit">Tra cứu</button>
+    </form>
+
+    @if (!string.IsNullOrWhiteSpace(ma))
+    {
+        if (kq == null)
+        {
+            <div class="empty">
+                <h3>Không tìm thấy phiếu “@ma”</h3>
+                <p>Kiểm tra lại mã phiếu bảo hành (dạng PBH0001) rồi thử lại.</p>
+            </div>
+        }
+        else
+        {
+            <section class="result">
+                <div class="result-head">
+                    <div>
+                        <div class="meta">Phiếu @kq.MaPBH · Đơn hàng @kq.MaDH</div>
+                        <h2>@kq.TenSP</h2>
+                    </div>
+                    @if (kq.ConHan) { <span class="chip ok">Còn hạn bảo hành</span> }
+                    else { <span class="chip bad">Hết hạn bảo hành</span> }
+                </div>
+                <dl class="kv">
+                    <div><dt>Khách hàng</dt><dd>@kq.KhachHang</dd></div>
+                    <div><dt>Ngày bắt đầu</dt><dd>@kq.NgayBD.ToString("dd/MM/yyyy")</dd></div>
+                    <div><dt>Sửa chữa</dt><dd>@(kq.TrangThaiSuaChua + (kq.ThanhPhanSua != null ? " (" + kq.ThanhPhanSua + ")" : ""))</dd></div>
+                    @if (!string.IsNullOrEmpty(kq.MoTaLoi))
+                    {
+                        <div><dt>Mô tả lỗi</dt><dd>@kq.MoTaLoi</dd></div>
+                        <div><dt>Chi phí sửa chữa</dt><dd>@((kq.ChiPhiSuaChua ?? 0) == 0 ? "Miễn phí (trong bảo hành)" : kq.ChiPhiSuaChua!.Value.VND())</dd></div>
+                    }
+                </dl>
+                <h3 style="margin-top:20px">Hạn bảo hành theo thành phần</h3>
+                <table class="tbl">
+                    <thead><tr><th>Thành phần</th><th>Ngày kết thúc</th><th>Tình trạng</th></tr></thead>
+                    <tbody>
+                    @foreach (var c in kq.ChiTiet)
+                    {
+                        <tr><td>@c.TenTP</td><td>@c.NgayKT.ToString("dd/MM/yyyy")</td>
+                            <td><span class="chip @Dinhdang.LopChip(c.ConHan ? "Còn hạn" : "Hết hạn")">@(c.ConHan ? "Còn hạn" : "Hết hạn")</span></td></tr>
+                    }
+                    </tbody>
+                </table>
+            </section>
+        }
+    }
+</div>

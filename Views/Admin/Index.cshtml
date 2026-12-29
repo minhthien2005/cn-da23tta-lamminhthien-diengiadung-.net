@@ -1,0 +1,63 @@
+@model TongQuanVM
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Tổng quan";
+    var quy = Model.DoanhThuQuy;
+    var max = Math.Max(quy.Max(), 1m);
+    var admin = User.IsInRole("Admin");
+    var sapHet = Model.SapHetHang;
+    var moi = Model.DonGanDay;
+}
+<div class="stats">
+    <div class="stat"><span>Doanh thu năm @Model.Nam</span><strong>@Model.TongNam.VND()</strong></div>
+    <div class="stat"><span>Đơn chờ xử lý</span><strong>@Model.DonChoXuLy</strong></div>
+    <div class="stat"><span>Sản phẩm sắp hết hàng</span><strong>@sapHet.Count</strong></div>
+    <div class="stat"><span>Đang sửa chữa</span><strong>@Model.DangSuaChua</strong></div>
+</div>
+
+<div class="admin-cols">
+    <section class="panel">
+        <div class="panel-head"><h2>Doanh thu theo quý @Model.Nam</h2>
+            @if (admin) { <a class="link" asp-action="BaoCao">Xem báo cáo chi tiết</a> }</div>
+        <div class="bars" role="img" aria-label="Biểu đồ cột doanh thu theo quý">
+            @for (int i = 0; i < 4; i++)
+            {
+                var h = (int)Math.Round(quy[i] / max * 100);
+                <div class="bar-col">
+                    <span class="bar-val">@quy[i].Tr() tr</span>
+                    <div class="vbar" style="height:@(h)%"></div>
+                    <span class="bar-lbl">Quý @(i + 1)</span>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Sắp hết hàng</h2>
+        <table class="tbl">
+            <thead><tr><th>Sản phẩm</th><th class="num">Tồn</th></tr></thead>
+            <tbody>
+            @foreach (var sp in sapHet)
+            {
+                <tr><td>@sp.TenSP</td><td class="num"><span class="chip @(sp.SoLuongTon == 0 ? "bad" : "warn")">@sp.SoLuongTon</span></td></tr>
+            }
+            </tbody>
+        </table>
+    </section>
+</div>
+
+<section class="panel">
+    <div class="panel-head"><h2>Đơn hàng gần đây</h2><a class="link" asp-action="DonHang">Xem tất cả</a></div>
+    <div class="tbl-wrap">
+    <table class="tbl">
+        <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Ngày đặt</th><th class="num">Tổng tiền</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+        @foreach (var d in moi)
+        {
+            <tr><td><a class="link" asp-action="DonHangChiTiet" asp-route-id="@d.MaDH">@d.MaDH</a></td><td>@d.KhachHang</td><td>@d.NgayDat.ToString("dd/MM/yyyy")</td><td class="num">@d.TongTien.VND()</td>
+                <td><span class="chip @Dinhdang.LopChip(d.TrangThai)">@d.TrangThai</span></td></tr>
+        }
+        </tbody>
+    </table>
+    </div>
+</section>

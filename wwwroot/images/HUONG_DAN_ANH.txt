@@ -1,0 +1,14 @@
+HƯỚNG DẪN THÊM ẢNH THẬT CHO WEBSITE
+
+1) Ảnh banner trang chủ
+   - Chép ảnh vào: wwwroot/images/banner/banner-trang-chu.jpg  (cũng nhận .png, .webp)
+   - Kích thước khuyên dùng: 1920 x 700 px. Để chữ/nội dung ảnh ở nửa PHẢI,
+     vì nửa trái sẽ có lớp tối và dòng chữ quảng cáo đè lên.
+   - Chưa có ảnh: banner tự dùng nền xanh đậm + thẻ "Sản phẩm nổi bật".
+
+2) Ảnh sản phẩm
+   - Cách 1: vào Admin > Sản phẩm > Sửa > chọn ảnh (lưu vào cột HinhAnh).
+   - Cách 2: chép ảnh vào wwwroot/images/sanpham/ và đặt tên theo MÃ SẢN PHẨM,
+     ví dụ SP001.jpg, SP005.png ... Website tự nhận, không cần sửa code.
+   - Nên dùng ảnh nền trắng, hình vuông (ví dụ 800 x 800 px).
+   - Chưa có ảnh: hiện icon thiết bị (bộ icon Lucide) trên nền màu theo danh mục.

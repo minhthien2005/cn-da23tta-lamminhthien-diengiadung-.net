@@ -1,0 +1,46 @@
+@model List<BaoHanhVM>
+@{ Layout = "_AdminLayout"; ViewData["Title"] = "Phiếu bảo hành"; ViewData["Crumbs"] = new List<Crumb> { new Crumb("Tổng quan", Url.Action("Index", "Admin")), new Crumb("Phiếu bảo hành") }; }
+<div class="toolbar">
+    <p class="muted">Mỗi phiếu gồm các dòng chi tiết bảo hành theo thành phần, mỗi dòng có ngày kết thúc riêng. Yêu cầu sửa chữa gắn với từng dòng chi tiết, quản lý ở mục “Sửa chữa”.</p>
+    <a class="btn" asp-action="BangForm" asp-route-id="phieu-bao-hanh">Thêm phiếu bảo hành</a>
+</div>
+<div class="panel tbl-wrap">
+    <table class="tbl">
+        <thead><tr><th>Mã phiếu</th><th>Sản phẩm</th><th>Khách hàng</th><th>Đơn hàng</th><th>Ngày bắt đầu</th><th>Hạn bảo hành theo thành phần</th><th>Sửa chữa</th><th><span class="sr">Thao tác</span></th></tr></thead>
+        <tbody>
+        @foreach (var b in Model)
+        {
+            <tr>
+                <td><strong>@b.MaPBH</strong></td>
+                <td>@b.TenSP</td>
+                <td>@b.KhachHang</td>
+                <td>@b.MaDH</td>
+                <td>@b.NgayBD.ToString("dd/MM/yyyy")</td>
+                <td>
+                    @if (b.ChiTiet.Count == 0) { <span class="chip mute">Chưa có chi tiết</span> }
+                    @foreach (var c in b.ChiTiet)
+                    {
+                        <div>@c.TenTP: @c.NgayKT.ToString("dd/MM/yyyy") <span class="chip @Dinhdang.LopChip(c.ConHan ? "Còn hạn" : "Hết hạn")">@(c.ConHan ? "Còn hạn" : "Hết hạn")</span></div>
+                    }
+                </td>
+                <td>
+                    @if (b.SoLanSua == 0) { <span class="chip mute">Chưa có yêu cầu</span> }
+                    else
+                    {
+                        <a class="chip @Dinhdang.LopChip(b.TrangThaiSuaChua)" asp-action="Bang" asp-route-id="sua-chua">@b.TrangThaiSuaChua</a>
+                        if (b.SoLanSua > 1) { <small class="muted">(@b.SoLanSua lần sửa)</small> }
+                    }
+                </td>
+                <td class="actions">
+                    <a class="btn sm ghost-dark" asp-action="BangForm" asp-route-id="phieu-bao-hanh" asp-route-ma="@b.MaPBH">Sửa</a>
+                    <form asp-action="BangXoa" method="post" class="inline" data-confirm="Xóa phiếu @b.MaPBH?">
+                        <input type="hidden" name="id" value="phieu-bao-hanh" /><input type="hidden" name="ma" value="@b.MaPBH" />
+                        <button type="submit" class="btn sm danger">Xóa</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    @if (Model.Count == 0) { <div class="empty"><h3>Chưa có phiếu bảo hành nào</h3><p>Phiếu được tạo tự động khi đơn hàng chuyển sang “Đã giao”.</p></div> }
+</div>

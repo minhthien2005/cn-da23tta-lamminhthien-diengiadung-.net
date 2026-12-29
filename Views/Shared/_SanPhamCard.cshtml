@@ -1,0 +1,35 @@
+@model SanPhamVM
+@{
+    var anh = Model.AnhUrl;
+    var het = Model.SoLuongTon == 0;
+}
+<article class="card">
+    <a class="thumb @(anh == null ? AnhWeb.Tone(Model.DanhMuc) : "")" asp-controller="SanPham" asp-action="ChiTiet" asp-route-id="@Model.MaSP" aria-label="Xem @Model.TenSP">
+        @if (anh != null) { <img src="@anh" alt="@Model.TenSP" loading="lazy" /> }
+        else { @Ico.I(Model.Icon) <span class="brand-mark">@Model.ThuongHieu</span> }
+        @if (het) { <span class="tag bad">Hết hàng</span> }
+        else if (Model.SoLuongTon <= 5) { <span class="tag warn">Chỉ còn @Model.SoLuongTon</span> }
+    </a>
+    <div class="card-body">
+        <div class="meta">@Model.ThuongHieu · @Model.NhomSanPham</div>
+        <h3><a asp-controller="SanPham" asp-action="ChiTiet" asp-route-id="@Model.MaSP">@Model.TenSP</a></h3>
+        <div class="price">@Model.GiaBan.VND()</div>
+        <div class="card-chips">
+            @if (Model.BaoHanhThang > 0) { <span class="chip ok">@Ico.I("shield-check") Bảo hành @Model.BaoHanhThang tháng</span> }
+        </div>
+        @if (het)
+        {
+            <div class="card-actions"><button type="button" class="btn full" disabled>Tạm hết hàng</button></div>
+        }
+        else
+        {
+            @* Giỏ hàng lưu trong Session phía máy chủ: thêm bằng form POST tới GioHang/Them (site.js gửi nền nếu có JavaScript). *@
+            <form class="card-actions" method="post" asp-controller="GioHang" asp-action="Them" data-gio-hang>
+                <input type="hidden" name="maSP" value="@Model.MaSP" />
+                <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                <button type="submit" class="btn outline">Thêm vào giỏ</button>
+                <button type="submit" class="btn accent" name="muaNgay" value="true">Mua ngay</button>
+            </form>
+        }
+    </div>
+</article>

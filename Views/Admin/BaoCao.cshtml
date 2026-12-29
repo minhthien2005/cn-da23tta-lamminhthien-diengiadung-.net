@@ -1,0 +1,160 @@
+﻿@model BaoCaoVM
+@{
+    Layout = "_AdminLayout"; ViewData["Title"] = "Báo cáo doanh thu"; ViewData["Crumbs"] = new List<Crumb> { new Crumb("Tổng quan", Url.Action("Index", "Admin")), new Crumb("Báo cáo doanh thu") };
+    int nam = Model.Nam; string kieu = Model.Kieu;
+    var tong = Model.Tong;
+    var nhan = Model.Nhan; var giaTri = Model.GiaTri;
+    var max = Math.Max(giaTri.DefaultIfEmpty(0m).Max(), 1m);
+    var maxTH = Math.Max(Model.TheoThuongHieu.Select(x => x.DoanhThu).DefaultIfEmpty(0m).Max(), 1m);
+    string tenKy = kieu == "tuan" ? "tuần" : kieu == "quy" ? "quý" : "tháng";
+}
+<div class="toolbar no-print">
+    <form method="get" class="inline-search">
+        <label class="sr" for="nam">Năm</label>
+        <select id="nam" name="nam" class="sel" onchange="this.form.submit()">
+            @foreach (var n in Model.CacNam) { <option value="@n" selected="@(n == nam)">Năm @n</option> }
+        </select>
+        @if (kieu == "tuan")
+        {
+            <label class="sr" for="thang">Tháng</label>
+            <select id="thang" name="thang" class="sel" onchange="this.form.submit()">
+                @for (int m = 1; m <= 12; m++) { <option value="@m" selected="@(m == Model.Thang)">Tháng @m</option> }
+            </select>
+        }
+        <input type="hidden" name="kieu" value="@kieu" />
+    </form>
+    <div class="tabs">
+        <a class="tab @(kieu == "tuan" ? "on" : "")" asp-action="BaoCao" asp-route-nam="@nam" asp-route-kieu="tuan" asp-route-thang="@Model.Thang">Theo tuần</a>
+        <a class="tab @(kieu == "thang" ? "on" : "")" asp-action="BaoCao" asp-route-nam="@nam" asp-route-kieu="thang">Theo tháng</a>
+        <a class="tab @(kieu == "quy" ? "on" : "")" asp-action="BaoCao" asp-route-nam="@nam" asp-route-kieu="quy">Theo quý</a>
+    </div>
+    <button type="button" class="btn ghost-dark" onclick="window.print()">In báo cáo</button>
+</div>
+
+<div class="stats">
+    <div class="stat"><span>Doanh thu @Model.PhamVi</span><strong>@tong.VND()</strong></div>
+    <div class="stat"><span>Số đơn đã giao @Model.PhamVi</span><strong>@Model.SoDonDaGiao</strong></div>
+</div>
+<p class="hint">Doanh thu tính trên các đơn đã giao thành công (khách đã thanh toán COD), ghi nhận theo ngày thanh toán.</p>
+
+<section class="panel">
+    <div class="panel-head"><h2>Doanh thu theo @tenKy @Model.PhamVi</h2><span class="muted">Đơn vị: triệu đồng</span></div>
+    <div class="bar-detail empty-hint" id="bar-detail" aria-live="polite">Nhấn vào một cột để xem doanh thu của @tenKy đó.</div>
+    <div class="bars @(kieu == "thang" ? "dense" : "")" id="bars" role="group" aria-label="Biểu đồ cột doanh thu">
+        @for (int i = 0; i < giaTri.Length; i++)
+        {
+            var h = (int)Math.Round(giaTri[i] / max * 100);
+            var tl = tong > 0 ? (giaTri[i] / tong).ToString("0.0%") + " doanh thu " + Model.PhamVi : "";
+            <button type="button" class="bar-col" data-i="@i" data-lbl="@Model.NhanDai[i]" data-val="@giaTri[i].VND()" data-share="@tl" data-cmp="@Model.Ky[i].DonHang.Count đơn đã giao" aria-label="@Model.NhanDai[i]: @giaTri[i].VND()">
+                <span class="bar-val">@(giaTri[i] > 0 ? giaTri[i].Tr() : "")</span>
+                <span class="vbar" style="height:@(h)%"></span>
+                <span class="bar-lbl">@nhan[i]</span>
+            </button>
+        }
+    </div>
+    <div id="period-panels">
+    @for (int i = 0; i < giaTri.Length; i++)
+    {
+        var dsKy = Model.Ky[i].DonHang;
+        var spKy = Model.Ky[i].SanPham;
+        <div class="period" id="p-@i" hidden>
+            @if (dsKy.Count == 0)
+            {
+                <p class="muted">Chưa có đơn hàng đã giao trong kỳ này.</p>
+            }
+            else
+            {
+                <div class="admin-cols">
+                    <div>
+                        <h3>Sản phẩm đã bán (@spKy.Sum(x => x.SoLuong) sản phẩm)</h3>
+                        <div class="tbl-wrap"><table class="tbl">
+                            <thead><tr><th>Sản phẩm</th><th class="num">SL</th><th class="num">Doanh thu</th></tr></thead>
+                            <tbody>
+                            @foreach (var x in spKy)
+                            {
+                                <tr><td>@x.TenSP</td><td class="num">@x.SoLuong</td><td class="num">@x.DoanhThu.VND()</td></tr>
+                            }
+                            </tbody>
+                        </table></div>
+                    </div>
+                    <div>
+                        <h3>Đơn hàng đã giao (@dsKy.Count đơn)</h3>
+                        <div class="tbl-wrap"><table class="tbl">
+                            <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Ngày giao</th><th class="num">Tổng tiền</th></tr></thead>
+                            <tbody>
+                            @foreach (var d in dsKy)
+                            {
+                                <tr><td><a class="link" asp-action="DonHangChiTiet" asp-route-id="@d.MaDH">@d.MaDH</a></td><td>@d.KhachHang</td><td>@d.NgayGhiNhan.ToString("dd/MM/yyyy")</td><td class="num">@d.TongTien.VND()</td></tr>
+                            }
+                            </tbody>
+                        </table></div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    </div>
+</section>
+
+<div class="admin-cols">
+    <section class="panel">
+        <h2>Bảng chi tiết</h2>
+        <div class="tbl-wrap">
+        <table class="tbl">
+            <thead><tr><th>Kỳ</th><th class="num">Doanh thu</th><th class="num">Tỷ trọng</th></tr></thead>
+            <tbody>
+            @for (int i = 0; i < giaTri.Length; i++)
+            {
+                <tr><td>@Model.NhanDai[i]</td><td class="num">@giaTri[i].VND()</td><td class="num">@(tong > 0 ? (giaTri[i] / tong).ToString("0.0%") : "—")</td></tr>
+            }
+            <tr><th scope="row">Tổng</th><td class="num"><strong>@tong.VND()</strong></td><td class="num">100%</td></tr>
+            </tbody>
+        </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Doanh thu theo thương hiệu</h2>
+        <p class="muted">Tính theo các đơn đã giao @Model.PhamVi.</p>
+        @foreach (var x in Model.TheoThuongHieu)
+        {
+            <div class="hbar"><span>@x.Ten</span><i style="width:@((int)Math.Round(x.DoanhThu / maxTH * 100))%"></i><b>@x.DoanhThu.Tr() tr</b></div>
+        }
+    </section>
+</div>
+
+<section class="panel">
+    <h2>Sản phẩm bán chạy @Model.PhamVi</h2>
+    <div class="tbl-wrap">
+    <table class="tbl">
+        <thead><tr><th>#</th><th>Sản phẩm</th><th>Thương hiệu</th><th class="num">Đã bán</th><th class="num">Doanh thu</th></tr></thead>
+        <tbody>
+        @{ int rank = 0; }
+        @foreach (var x in Model.BanChay)
+        {
+            rank++;
+            <tr><td>@rank</td><td><span class="mini" aria-hidden="true">@Ico.I(x.Icon)</span> @x.TenSP</td><td>@x.ThuongHieu</td><td class="num">@x.SoLuong</td><td class="num">@x.DoanhThu.VND()</td></tr>
+        }
+        </tbody>
+    </table>
+    </div>
+</section>
+
+<script>
+(function () {
+    var box = document.getElementById('bars'), out = document.getElementById('bar-detail');
+    if (!box || !out) return;
+    function esc(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+    box.addEventListener('click', function (e) {
+        var b = e.target.closest('.bar-col'); if (!b) return;
+        box.querySelectorAll('.bar-col.sel').forEach(function (x) { x.classList.remove('sel'); });
+        b.classList.add('sel');
+        document.querySelectorAll('#period-panels .period').forEach(function (p) { p.hidden = true; });
+        var pn = document.getElementById('p-' + b.dataset.i); if (pn) pn.hidden = false;
+        out.classList.remove('empty-hint');
+        out.innerHTML = '<span class="bd-lbl">' + esc(b.dataset.lbl) + '</span><span class="bd-val">' + esc(b.dataset.val) + '</span>' +
+            (b.dataset.share ? '<span class="bd-meta">' + esc(b.dataset.share) + '</span>' : '') +
+            '<span class="bd-meta">' + esc(b.dataset.cmp) + '</span>';
+    });
+})();
+</script>

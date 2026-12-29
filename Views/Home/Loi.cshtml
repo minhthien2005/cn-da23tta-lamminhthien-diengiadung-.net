@@ -1,0 +1,33 @@
+@model int
+@{
+    int ma = Model;
+    ViewData["Title"] = ma == 404 ? "Không tìm thấy trang" : "Có lỗi xảy ra";
+}
+<div class="wrap section narrow">
+    <div class="empty err">
+        <div class="err-code" aria-hidden="true">@ma</div>
+        @if (ma == 404)
+        {
+            <h1>Không tìm thấy trang bạn cần</h1>
+            <p>Đường dẫn có thể đã đổi hoặc sản phẩm không còn bán. Thử tìm lại hoặc quay về trang chủ.</p>
+        }
+        else if (ma == 403)
+        {
+            <h1>Bạn chưa có quyền vào trang này</h1>
+            <p>Đăng nhập bằng tài khoản phù hợp hoặc quay về trang chủ.</p>
+        }
+        else
+        {
+            <h1>Hệ thống đang gặp lỗi</h1>
+            <p>Bạn thử tải lại trang sau ít phút. Nếu lỗi còn lặp lại, vui lòng liên hệ cửa hàng.</p>
+        }
+        <form class="search err-search" asp-controller="SanPham" asp-action="Index" method="get" role="search">
+            <input type="search" name="tuKhoa" placeholder="Tìm sản phẩm…" aria-label="Tìm sản phẩm" />
+            <button type="submit">Tìm</button>
+        </form>
+        <div class="hero-actions" style="justify-content:center">
+            <button type="button" class="btn ghost-dark" data-back data-fallback="/">@Ico.I("arrow-left") Quay lại</button>
+            <a class="btn" asp-controller="Home" asp-action="Index">Về trang chủ</a>
+        </div>
+    </div>
+</div>
