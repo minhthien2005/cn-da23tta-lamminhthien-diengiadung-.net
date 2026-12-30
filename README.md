@@ -35,11 +35,14 @@ C#, ASP.NET Core MVC (.NET 8), Microsoft.Data.SqlClient, SQL Server / T-SQL, HTM
 ## Cấu trúc thư mục
 
 ```
-Controllers/       7 controller
+Controllers/       các controller
 Models/            Repository, ViewModel, lớp truy cập dữ liệu, giỏ hàng
 ViewComponents/    menu danh mục, số lượng trong giỏ
 Views/             Razor View
 wwwroot/           css, js, hình ảnh
 Program.cs         cấu hình dịch vụ và middleware
 CSDL_DienGiaDung.sql  tạo bảng, trigger và dữ liệu mẫu
+thesis/doc/        quyển báo cáo đồ án (.docx)
+thesis/pdf/        báo cáo, slide thuyết trình và poster dạng PDF
+thesis/abs/        slide thuyết trình và poster (.pptx)
 ```
