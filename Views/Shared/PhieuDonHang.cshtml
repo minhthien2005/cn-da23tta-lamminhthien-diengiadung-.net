@@ -1,0 +1,121 @@
+@model DonHangChiTietVM
+@{
+    // Phiếu đơn hàng dạng in, dùng chung cho quản trị và khách hàng. Trang đứng riêng, không dùng layout.
+    Layout = null;
+    var D = Model.DonHang;
+    int stt = 0;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Phiếu đơn hàng @D.MaDH - @ThongTinShop.Ten</title>
+    <style>
+        *{box-sizing:border-box}
+        body{margin:0;background:#eef1f5;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#1b2430}
+        .thanh{max-width:800px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-end}
+        .thanh button{font:inherit;padding:8px 16px;border-radius:8px;border:1.5px solid #c9d1dc;background:#fff;cursor:pointer}
+        .thanh button.chinh{background:#1a4a9b;border-color:#1a4a9b;color:#fff;font-weight:700}
+        .phieu{max-width:800px;margin:12px auto 24px;background:#fff;padding:32px 36px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+        .dau{display:flex;justify-content:space-between;gap:24px;border-bottom:2px solid #1b2430;padding-bottom:12px}
+        .dau h1{margin:0 0 4px;font-size:20px;text-transform:uppercase}
+        .dau p{margin:2px 0;font-size:13px}
+        .so{text-align:right}
+        .so h2{margin:0 0 4px;font-size:22px;letter-spacing:.5px}
+        .so p{margin:2px 0}
+        h3{font-size:14px;text-transform:uppercase;margin:20px 0 8px}
+        .hai{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+        .hai p{margin:3px 0}
+        table{width:100%;border-collapse:collapse;margin-top:4px}
+        th,td{border:1px solid #9aa5b4;padding:6px 8px;vertical-align:top}
+        th{background:#eef1f5;text-align:left}
+        .so-cot{text-align:right;white-space:nowrap}
+        .giua{text-align:center}
+        tfoot td{font-weight:700}
+        .ky{display:grid;grid-template-columns:1fr 1fr;text-align:center;margin-top:28px}
+        .ky p{margin:2px 0}
+        .ky .ghi{font-style:italic;font-size:12px;color:#55606e}
+        .ky .cho{height:72px}
+        .chan{margin-top:20px;font-size:12px;color:#55606e;text-align:center}
+        @@page{size:A4;margin:14mm}
+        @@media print{
+            body{background:#fff}
+            .thanh{display:none}
+            .phieu{margin:0;max-width:none;padding:0;box-shadow:none}
+        }
+    </style>
+</head>
+<body>
+    <div class="thanh">
+        <button type="button" onclick="window.close()">Đóng</button>
+        <button type="button" class="chinh" onclick="window.print()">In phiếu</button>
+    </div>
+    <main class="phieu">
+        <div class="dau">
+            <div>
+                <h1>@ThongTinShop.Ten</h1>
+                <p>Địa chỉ: @ThongTinShop.DiaChi</p>
+                <p>Hotline: @ThongTinShop.Hotline · Email: @ThongTinShop.Email</p>
+            </div>
+            <div class="so">
+                <h2>PHIẾU ĐƠN HÀNG</h2>
+                <p>Mã đơn: <strong>@D.MaDH</strong></p>
+                <p>Ngày đặt: @D.NgayDat.ToString("dd/MM/yyyy HH:mm")</p>
+                <p>Trạng thái: @D.TrangThai</p>
+            </div>
+        </div>
+
+        <div class="hai">
+            <section>
+                <h3>Khách hàng</h3>
+                <p><strong>@Model.KhachHang</strong></p>
+                @if (!string.IsNullOrWhiteSpace(Model.LienHeKhach)) { <p>@Model.LienHeKhach</p> }
+            </section>
+            <section>
+                <h3>Giao đến</h3>
+                <p><strong>@D.NguoiNhan</strong> · @D.SdtNhan</p>
+                <p>@D.DiaChiGiao</p>
+                <p>Vận chuyển: @(Model.VanChuyen ?? "Chưa tạo phiếu giao hàng")</p>
+            </section>
+        </div>
+
+        <h3>Danh sách sản phẩm</h3>
+        <table>
+            <thead>
+                <tr><th class="giua">STT</th><th>Sản phẩm</th><th class="so-cot">Đơn giá</th><th class="giua">SL</th><th class="so-cot">Thành tiền</th></tr>
+            </thead>
+            <tbody>
+            @foreach (var i in D.Items)
+            {
+                stt++;
+                <tr><td class="giua">@stt</td><td>@i.TenSP<br /><small>Mã: @i.MaSP</small></td><td class="so-cot">@i.DonGia.VND()</td><td class="giua">@i.SoLuong</td><td class="so-cot">@i.ThanhTien.VND()</td></tr>
+            }
+            </tbody>
+            <tfoot>
+                <tr><td colspan="4">Tổng cộng</td><td class="so-cot">@D.TongTien.VND()</td></tr>
+            </tfoot>
+        </table>
+
+        <div class="hai">
+            <section>
+                <h3>Thanh toán</h3>
+                <p>Phương thức: @(D.PhuongThuc == "COD" ? "Thanh toán khi nhận hàng" : D.PhuongThuc)</p>
+                <p>Trạng thái: @D.TrangThaiThanhToan</p>
+            </section>
+            <section>
+                <h3>Xử lý đơn</h3>
+                <p>Nhân viên xử lý: @(Model.NhanVienXuLy ?? "Chưa có")</p>
+                <p>Ngày in: @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</p>
+            </section>
+        </div>
+
+        <div class="ky">
+            <div><p><strong>Người nhận hàng</strong></p><p class="ghi">Ký, ghi rõ họ tên</p><div class="cho"></div></div>
+            <div><p><strong>Người lập phiếu</strong></p><p class="ghi">Ký, ghi rõ họ tên</p><div class="cho"></div></div>
+        </div>
+
+        <p class="chan">Phiếu này dùng để đối chiếu khi giao nhận hàng, không thay thế hóa đơn giá trị gia tăng. Cảm ơn quý khách đã mua hàng tại @ThongTinShop.Ten.</p>
+    </main>
+</body>
+</html>

@@ -74,6 +74,13 @@ public class AdminController : Controller
         return vm == null ? NotFound() : View(vm);
     }
 
+    // Phiếu đơn hàng dạng in (mở ở tab mới, bấm In để in hoặc lưu PDF).
+    public IActionResult InPhieu(string id)
+    {
+        var vm = _donHang.ChiTietAdmin(id);
+        return vm == null ? NotFound() : View("PhieuDonHang", vm);
+    }
+
     [HttpPost, ValidateAntiForgeryToken]
     public IActionResult CapNhatDonHang(string id, string trangThai)
     {

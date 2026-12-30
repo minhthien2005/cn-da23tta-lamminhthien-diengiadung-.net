@@ -46,13 +46,19 @@
                 <div><dt>Giao đến</dt><dd>@d.NguoiNhan · @d.SdtNhan<br />@d.DiaChiGiao</dd></div>
                 <div><dt>Vận chuyển</dt><dd>@if (d.VanChuyen != null) { @d.VanChuyen } else { <text>Chưa có thông tin giao hàng</text> }</dd></div>
             </dl>
-            @if (d.TrangThai == "Chờ xử lý")
-            {
-                <form asp-action="HuyDon" method="post" data-confirm="Hủy đơn @d.MaDH?">
-                    <input type="hidden" name="maDH" value="@d.MaDH" />
-                    <button class="btn sm danger" type="submit">Hủy đơn</button>
-                </form>
-            }
+            <div class="order-actions">
+                @if (d.TrangThai != "Đã hủy")
+                {
+                    <a class="btn sm ghost-dark" asp-action="InPhieu" asp-route-id="@d.MaDH" target="_blank" rel="noopener">In phiếu đơn hàng</a>
+                }
+                @if (d.TrangThai == "Chờ xử lý")
+                {
+                    <form asp-action="HuyDon" method="post" data-confirm="Hủy đơn @d.MaDH?">
+                        <input type="hidden" name="maDH" value="@d.MaDH" />
+                        <button class="btn sm danger" type="submit">Hủy đơn</button>
+                    </form>
+                }
+            </div>
         </article>
     }
     @if (Model.PhanTrang.TongTrang > 1) { <partial name="_PhanTrang" model="Model.PhanTrang" /> }

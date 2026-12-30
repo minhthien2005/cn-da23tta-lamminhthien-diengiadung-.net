@@ -119,6 +119,13 @@ public class DonHangRepository
         return new DonHangCuaToiVM { DonHang = t, PhanTrang = pt };
     }
 
+    // Phiếu đơn hàng cho khách: chỉ trả về khi đơn thuộc đúng khách đang đăng nhập.
+    public DonHangChiTietVM? PhieuCuaKhach(string maKH, string maDH)
+    {
+        var dh = Lay(maDH);
+        return dh == null || dh.MaKH != maKH ? null : ChiTietAdmin(maDH);
+    }
+
     // Khách tự hủy đơn khi còn "Chờ xử lý". Trả về null nếu thành công.
     public string? HuyCuaKhach(string maKH, string maDH)
     {

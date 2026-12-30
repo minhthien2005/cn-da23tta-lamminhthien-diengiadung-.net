@@ -6,7 +6,7 @@
 }
 <div class="admin-cols">
     <section class="panel">
-        <div class="panel-head"><h2>Chi tiết đơn hàng</h2><span class="chip @Dinhdang.LopChip(D.TrangThai)">@D.TrangThai</span></div>
+        <div class="panel-head"><h2>Chi tiết đơn hàng</h2><div><span class="chip @Dinhdang.LopChip(D.TrangThai)">@D.TrangThai</span> <a class="btn sm ghost-dark" asp-action="InPhieu" asp-route-id="@D.MaDH" target="_blank" rel="noopener">In phiếu đơn hàng</a></div></div>
         <div class="tbl-wrap">
         <table class="tbl">
             <thead><tr><th>Sản phẩm</th><th class="num">Đơn giá</th><th class="num">SL</th><th class="num">Thành tiền</th></tr></thead>

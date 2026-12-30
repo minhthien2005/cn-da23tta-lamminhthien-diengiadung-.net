@@ -93,6 +93,14 @@ public class TaiKhoanController : Controller
     [Authorize(Roles = "KhachHang")]
     public IActionResult DonHangCuaToi(int trang = 1) => View(_donHang.CuaKhach(MaNguoiDung, trang));
 
+    // Khách chỉ in được phiếu của đơn do chính mình đặt.
+    [Authorize(Roles = "KhachHang")]
+    public IActionResult InPhieu(string id)
+    {
+        var vm = _donHang.PhieuCuaKhach(MaNguoiDung, id);
+        return vm == null ? NotFound() : View("PhieuDonHang", vm);
+    }
+
     [Authorize(Roles = "KhachHang"), HttpPost, ValidateAntiForgeryToken]
     public IActionResult HuyDon(string maDH)
     {
